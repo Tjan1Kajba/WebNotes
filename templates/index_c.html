@@ -156,6 +156,44 @@
         transform: translateY(0);
       }
 
+      /* Iskanje listkov v stranski vrstici (varianta C) */
+      .flow-search {
+        display: flex;
+        gap: 7px;
+        margin: 10px 12px 4px;
+      }
+      .flow-search input[type="search"] {
+        flex: 1;
+        background: #161616;
+        border: 1px solid #3a3a3a;
+        color: #e8e8e8;
+        padding: 8px 10px;
+        border-radius: 6px;
+        font-size: 0.9rem;
+        font-family: Arial, sans-serif;
+      }
+      .flow-search input[type="search"]::placeholder {
+        color: #888;
+      }
+      .flow-search input[type="search"]:focus {
+        outline: none;
+        border-color: #ffffaa;
+      }
+      .flow-search button {
+        padding: 8px 16px;
+        background: #ffffaa;
+        color: black;
+        border: none;
+        border-radius: 6px;
+        font-weight: 700;
+        font-size: 0.9rem;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+      .flow-search button:hover {
+        background: #ffe98a;
+      }
+
       main.board-area {
         margin-left: 280px;
         padding: 70px 24px;
@@ -329,6 +367,18 @@
           <a class="flow-item" href="/board/">
             <span class="flow-icon">📋</span>Javna deska
           </a>
+          <hr class="flow-divider">
+          <span class="flow-section-label">Išči listke</span>
+          <form action="/search/" method="get" class="flow-search">
+            <input
+              class="flow-search-input"
+              type="search"
+              placeholder="Išči po naslovu"
+              aria-label="Search"
+              name="query"
+            />
+            <button class="flow-search-btn" type="submit">IŠČI</button>
+          </form>
           <hr class="flow-divider">
           <span class="flow-section-label">Funkcije</span>
           <a class="flow-item create-note-item" href="#" onclick="createThreeBulletNote(); return false;">
