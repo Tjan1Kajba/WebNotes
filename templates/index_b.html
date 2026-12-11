@@ -101,6 +101,48 @@
       .pin-button.is-pinned {
         background: #ffd54f;
       }
+
+      .tour-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 2100;
+        pointer-events: none;
+        display: none;
+      }
+
+      .tour-overlay.active {
+        display: block;
+      }
+
+      .tour-spotlight {
+        position: fixed;
+        width: 120px;
+        height: 120px;
+        border-radius: 50%;
+        box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.72);
+        border: 3px solid #fff;
+        pointer-events: none;
+      }
+
+      .tour-tooltip {
+        position: fixed;
+        max-width: 290px;
+        background: #fff;
+        color: #111;
+        border: 2px solid #222;
+        border-radius: 10px;
+        padding: 10px 12px;
+        font-size: 0.93rem;
+        line-height: 1.35;
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
+        pointer-events: none;
+      }
+
+      .tour-actions {
+        margin-top: 10px;
+        display: flex;
+        gap: 8px;
+      }
     </style>
   </head>
 
@@ -111,19 +153,19 @@
       <div class="variant-b-guide" id="quickGuide">
         <div class="d-flex justify-content-between align-items-start">
           <div>
-            <h2>Hitri vodič: od nove beležke do javne objave</h2>
+            <h2>Interaktivni vodič: korak-po-korak objava</h2>
             <ol>
-              <li>Ustvari nov listek (naslov + 3 alineje).</li>
-              <li>Klikni po listku in po potrebi uredi vsebino.</li>
-              <li>Uporabi <strong>Objavi</strong> za prikaz na javni deski.</li>
-              <li>Na koncu preveri rezultat na "Javna deska".</li>
+              <li>Klikni <strong>Začni vodič</strong>.</li>
+              <li>Overlay krog ti pokaže točno naslednji klik.</li>
+              <li>Po uspešni akciji se vodič sam premakne na naslednji korak.</li>
             </ol>
           </div>
           <button class="btn btn-outline-dark btn-sm" type="button" onclick="dismissGuide()">Skrij vodič</button>
         </div>
-        <div class="d-flex flex-wrap" style="gap: 8px;">
-          <button class="btn btn-dark" type="button" onclick="createGuidedNote()">Ustvari primer (3 alineje)</button>
-          <a class="btn btn-outline-dark" href="/board/">Pojdi na javno desko</a>
+        <div class="tour-actions">
+          <button id="tourStartBtn" class="btn btn-dark" type="button">Začni vodič</button>
+          <button id="tourCreateBtn" class="btn btn-outline-dark" type="button">Ustvari primer (3 alineje)</button>
+          <a id="tourBoardLink" class="btn btn-outline-dark" href="/board/">Pojdi na javno desko</a>
         </div>
       </div>
 
@@ -165,7 +207,18 @@
       </div>
     </div>
 
+    <div id="tourOverlay" class="tour-overlay" aria-hidden="true">
+      <div id="tourSpotlight" class="tour-spotlight"></div>
+      <div id="tourTooltip" class="tour-tooltip"></div>
+    </div>
+
     <script>
+      const TOUR_STEP_KEY = "notes_b_tour_step";
+      const TOUR_ACTIVE_KEY = "notes_b_tour_active";
+      const TOUR_MAX_STEP = 4;
+
+      let tourCurrentTarget = null;
+
       function dismissGuide() {
         const guide = document.getElementById("quickGuide");
         if (guide) {
@@ -173,7 +226,131 @@
         }
       }
 
-      function createGuidedNote() {
+      function getTourStep() {
+        const value = Number(localStorage.getItem(TOUR_STEP_KEY) || "0");
+        return Number.isNaN(value) ? 0 : value;
+      }
+
+      function setTourStep(step) {
+        localStorage.setItem(TOUR_STEP_KEY, String(step));
+      }
+
+      function clearTour() {
+        localStorage.removeItem(TOUR_STEP_KEY);
+        localStorage.removeItem(TOUR_ACTIVE_KEY);
+        hideTourOverlay();
+      }
+
+      function getTourConfig(step) {
+        if (step === 1) {
+          return {
+            selector: "#tourCreateBtn",
+            message: "Korak 1/4: klikni tukaj za ustvarjanje listka s 3 alinejami.",
+          };
+        }
+        if (step === 2) {
+          return {
+            selector: ".note-card h3",
+            message: "Korak 2/4: klikni naslov listka, ga uredi in klikni izven listka.",
+          };
+        }
+        if (step === 3) {
+          return {
+            selector: ".note-card .btn-warning",
+            message: "Korak 3/4: klikni Objavi na prvem listku.",
+          };
+        }
+        if (step === 4) {
+          return {
+            selector: "#tourBoardLink",
+            message: "Korak 4/4: klikni za ogled objave na javni deski.",
+          };
+        }
+        return null;
+      }
+
+      function getFirstNoteCard() {
+        return document.querySelector(".note-card");
+      }
+
+      function showTourOverlay(targetElement, message) {
+        const overlay = document.getElementById("tourOverlay");
+        const spotlight = document.getElementById("tourSpotlight");
+        const tooltip = document.getElementById("tourTooltip");
+        if (!overlay || !spotlight || !tooltip || !targetElement) {
+          return;
+        }
+
+        const rect = targetElement.getBoundingClientRect();
+        const diameter = Math.max(rect.width, rect.height) + 32;
+        const left = rect.left + rect.width / 2 - diameter / 2;
+        const top = rect.top + rect.height / 2 - diameter / 2;
+
+        spotlight.style.width = `${diameter}px`;
+        spotlight.style.height = `${diameter}px`;
+        spotlight.style.left = `${left}px`;
+        spotlight.style.top = `${top}px`;
+
+        tooltip.textContent = message;
+        const tooltipTop = Math.min(window.innerHeight - 80, top + diameter + 12);
+        const tooltipLeft = Math.min(window.innerWidth - 320, Math.max(12, left));
+        tooltip.style.top = `${tooltipTop}px`;
+        tooltip.style.left = `${tooltipLeft}px`;
+
+        overlay.classList.add("active");
+      }
+
+      function hideTourOverlay() {
+        const overlay = document.getElementById("tourOverlay");
+        if (overlay) {
+          overlay.classList.remove("active");
+        }
+      }
+
+      function renderTourStep() {
+        const isActive = localStorage.getItem(TOUR_ACTIVE_KEY) === "1";
+        if (!isActive) {
+          hideTourOverlay();
+          return;
+        }
+
+        const step = getTourStep();
+        if (step < 1 || step > TOUR_MAX_STEP) {
+          clearTour();
+          return;
+        }
+
+        const config = getTourConfig(step);
+        if (!config) {
+          clearTour();
+          return;
+        }
+
+        const target = document.querySelector(config.selector);
+        if (!target) {
+          hideTourOverlay();
+          return;
+        }
+
+        target.scrollIntoView({ behavior: "smooth", block: "center", inline: "center" });
+        tourCurrentTarget = target;
+        setTimeout(() => {
+          showTourOverlay(target, config.message);
+        }, 220);
+      }
+
+      function startTour() {
+        localStorage.setItem(TOUR_ACTIVE_KEY, "1");
+        setTourStep(1);
+        renderTourStep();
+      }
+
+      function createGuidedNote(fromTour) {
+        if (fromTour) {
+          setTourStep(2);
+          localStorage.setItem(TOUR_ACTIVE_KEY, "1");
+        }
+
         fetch("/notes/", {
           method: "POST",
           headers: {
@@ -191,10 +368,20 @@
       }
 
       function publishNote(noteId) {
+        const firstCard = getFirstNoteCard();
+        const isTourPublishingStep =
+          localStorage.getItem(TOUR_ACTIVE_KEY) === "1" &&
+          getTourStep() === 3 &&
+          firstCard &&
+          String(firstCard.dataset.noteId) === String(noteId);
+
         fetch(`/notes/${noteId}/publish`, { method: "POST" })
           .then((response) => response.json())
           .then((data) => {
             if (data && data.published) {
+              if (isTourPublishingStep) {
+                setTourStep(4);
+              }
               location.reload();
             }
           });
@@ -240,8 +427,62 @@
             },
             body: JSON.stringify({ title: title, text: text }),
           });
+
+          const firstCard = getFirstNoteCard();
+          const isTourEditStep =
+            localStorage.getItem(TOUR_ACTIVE_KEY) === "1" &&
+            getTourStep() === 2 &&
+            firstCard === note;
+
+          if (isTourEditStep) {
+            setTourStep(3);
+            setTimeout(renderTourStep, 200);
+          }
         });
       });
+
+      const tourStartBtn = document.getElementById("tourStartBtn");
+      if (tourStartBtn) {
+        tourStartBtn.addEventListener("click", startTour);
+      }
+
+      const tourCreateBtn = document.getElementById("tourCreateBtn");
+      if (tourCreateBtn) {
+        tourCreateBtn.addEventListener("click", function () {
+          if (localStorage.getItem(TOUR_ACTIVE_KEY) === "1" && getTourStep() === 1) {
+            createGuidedNote(true);
+            return;
+          }
+
+          createGuidedNote(false);
+        });
+      }
+
+      const tourBoardLink = document.getElementById("tourBoardLink");
+      if (tourBoardLink) {
+        tourBoardLink.addEventListener("click", function () {
+          if (localStorage.getItem(TOUR_ACTIVE_KEY) === "1" && getTourStep() === 4) {
+            clearTour();
+          }
+        });
+      }
+
+      window.addEventListener("resize", function () {
+        if (localStorage.getItem(TOUR_ACTIVE_KEY) === "1") {
+          renderTourStep();
+        }
+      });
+
+      window.addEventListener("scroll", function () {
+        if (localStorage.getItem(TOUR_ACTIVE_KEY) === "1" && tourCurrentTarget) {
+          const config = getTourConfig(getTourStep());
+          if (config) {
+            showTourOverlay(tourCurrentTarget, config.message);
+          }
+        }
+      });
+
+      renderTourStep();
     </script>
 
     <br /><br />
