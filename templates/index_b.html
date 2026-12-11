@@ -45,23 +45,6 @@
         font-size: 16px;
       }
 
-      .variant-b-guide {
-        border: 2px solid #222;
-        border-radius: 12px;
-        background: #f9f9f9;
-        padding: 16px;
-        margin-bottom: 20px;
-      }
-
-      .variant-b-guide h2 {
-        font-size: 1.2rem;
-        margin-bottom: 10px;
-      }
-
-      .variant-b-guide ol {
-        margin-bottom: 12px;
-      }
-
       .note-card {
         background: #fffce7;
         border: 2px solid #202020;
@@ -138,11 +121,6 @@
         pointer-events: none;
       }
 
-      .tour-actions {
-        margin-top: 10px;
-        display: flex;
-        gap: 8px;
-      }
     </style>
   </head>
 
@@ -150,25 +128,6 @@
     {% include "header.html" with context %}
 
     <div class="container">
-      <div class="variant-b-guide" id="quickGuide">
-        <div class="d-flex justify-content-between align-items-start">
-          <div>
-            <h2>Interaktivni vodič: korak-po-korak objava</h2>
-            <ol>
-              <li>Klikni <strong>Začni vodič</strong>.</li>
-              <li>Overlay krog ti pokaže točno naslednji klik.</li>
-              <li>Po uspešni akciji se vodič sam premakne na naslednji korak.</li>
-            </ol>
-          </div>
-          <button class="btn btn-outline-dark btn-sm" type="button" onclick="dismissGuide()">Skrij vodič</button>
-        </div>
-        <div class="tour-actions">
-          <button id="tourStartBtn" class="btn btn-dark" type="button">Začni vodič</button>
-          <button id="tourCreateBtn" class="btn btn-outline-dark" type="button">Ustvari primer (3 alineje)</button>
-          <a id="tourBoardLink" class="btn btn-outline-dark" href="/board/">Pojdi na javno desko</a>
-        </div>
-      </div>
-
       <div class="row">
         {% for note in notes %}
         <div class="col-md-4 mb-4">
@@ -219,13 +178,6 @@
 
       let tourCurrentTarget = null;
 
-      function dismissGuide() {
-        const guide = document.getElementById("quickGuide");
-        if (guide) {
-          guide.style.display = "none";
-        }
-      }
-
       function getTourStep() {
         const value = Number(localStorage.getItem(TOUR_STEP_KEY) || "0");
         return Number.isNaN(value) ? 0 : value;
@@ -244,8 +196,8 @@
       function getTourConfig(step) {
         if (step === 1) {
           return {
-            selector: "#tourCreateBtn",
-            message: "Korak 1/4: klikni tukaj za ustvarjanje listka s 3 alinejami.",
+            selector: "#addNoteForm button",
+            message: "Korak 1/4: klikni NOV LISTEK za ustvarjanje nove beležke.",
           };
         }
         if (step === 2) {
@@ -262,7 +214,7 @@
         }
         if (step === 4) {
           return {
-            selector: "#tourBoardLink",
+            selector: "a[href='/board/']",
             message: "Korak 4/4: klikni za ogled objave na javni deski.",
           };
         }
@@ -341,30 +293,11 @@
 
       function startTour() {
         localStorage.setItem(TOUR_ACTIVE_KEY, "1");
-        setTourStep(1);
-        renderTourStep();
-      }
-
-      function createGuidedNote(fromTour) {
-        if (fromTour) {
-          setTourStep(2);
-          localStorage.setItem(TOUR_ACTIVE_KEY, "1");
+        const currentStep = getTourStep();
+        if (currentStep < 1 || currentStep > TOUR_MAX_STEP) {
+          setTourStep(1);
         }
-
-        fetch("/notes/", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            title: "Moj prvi objavljen listek",
-            text: "Alineja 1\nAlineja 2\nAlineja 3",
-          }),
-        }).then((response) => {
-          if (response.ok) {
-            location.reload();
-          }
-        });
+        renderTourStep();
       }
 
       function publishNote(noteId) {
@@ -441,24 +374,16 @@
         });
       });
 
-      const tourStartBtn = document.getElementById("tourStartBtn");
-      if (tourStartBtn) {
-        tourStartBtn.addEventListener("click", startTour);
-      }
-
-      const tourCreateBtn = document.getElementById("tourCreateBtn");
-      if (tourCreateBtn) {
-        tourCreateBtn.addEventListener("click", function () {
+      const createNoteButton = document.querySelector("#addNoteForm button");
+      if (createNoteButton) {
+        createNoteButton.addEventListener("click", function () {
           if (localStorage.getItem(TOUR_ACTIVE_KEY) === "1" && getTourStep() === 1) {
-            createGuidedNote(true);
-            return;
+            setTourStep(2);
           }
-
-          createGuidedNote(false);
         });
       }
 
-      const tourBoardLink = document.getElementById("tourBoardLink");
+      const tourBoardLink = document.querySelector("a[href='/board/']");
       if (tourBoardLink) {
         tourBoardLink.addEventListener("click", function () {
           if (localStorage.getItem(TOUR_ACTIVE_KEY) === "1" && getTourStep() === 4) {
@@ -482,7 +407,7 @@
         }
       });
 
-      renderTourStep();
+      startTour();
     </script>
 
     <br /><br />
