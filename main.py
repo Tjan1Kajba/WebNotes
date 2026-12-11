@@ -409,9 +409,13 @@ def _resolve_notes_variant(request: Request, forced_variant: Optional[str] = Non
     if forced_variant in NOTES_VARIANTS:
         return forced_variant, True
 
-    # vsak scenarij (a, b, c) ima enake 33,33 % verjetnosti ob vsaki nalagani;
-    # ni lepjenja v piškotek, tako da se b (in a, c) pojavi enako pogosto
-    return random.choice(NOTES_VARIANTS), False
+    # Ohrani obstoječo variant iz piškotka, dokler seja ne poteče ali uporabnik ne odjavi
+    cookie_variant = request.cookies.get("notes_variant")
+    if cookie_variant in NOTES_VARIANTS:
+        return cookie_variant, False
+
+    # Ob prvi nalagani izberi naključno variant in shrani v piškotek
+    return random.choice(NOTES_VARIANTS), True
 
 
 def _render_notes_page(request: Request, current_user: dict, forced_variant: Optional[str] = None):
