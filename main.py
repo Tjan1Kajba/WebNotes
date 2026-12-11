@@ -790,35 +790,45 @@ async def delete_note(note_id: int, current_user: dict = Depends(require_auth)):
     return {"message": "Note deleted successfully"}
 
 
-@app.get("/search/")
-async def search_notes(request: Request, current_user: dict = Depends(require_auth)):
-    query = (request.query_params.get("query") or "").strip()
-    if not query:
-        return RedirectResponse(url="/notes/")
-
+def _search_notes_in_db(user_id: int, query: str):
     conn = get_db_connection()
     cursor = conn.cursor()
     is_sqlite = conn.__class__.__module__.startswith("sqlite3")
-
     if is_sqlite:
         cursor.execute(
             "SELECT id, title, text, created_at, updated_at FROM notes WHERE user_id = ? AND lower(title) LIKE lower(?) ORDER BY created_at DESC",
-            (current_user["user_id"], f"%{query}%"),
+            (user_id, f"%{query}%"),
         )
     else:
         cursor.execute(
             "SELECT id, title, text, created_at, updated_at FROM notes WHERE user_id = %s AND title ILIKE %s ORDER BY created_at DESC",
-            (current_user["user_id"], f"%{query}%"),
+            (user_id, f"%{query}%"),
         )
     rows = cursor.fetchall()
     conn.close()
-
-    notes = [
+    return [
         {"id": row[0], "title": row[1], "text": row[2], "created_at": row[3], "updated_at": row[4]}
         for row in rows
     ]
+
+
+@app.get("/search/")
+async def search_notes(request: Request, current_user: dict = Depends(require_auth)):
+    query = (request.query_params.get("query") or "").strip()
+    variant, _ = _resolve_notes_variant(request)
+
+    if not query:
+        return RedirectResponse(url=f"/notes/{variant}/")
+
+    notes = _search_notes_in_db(current_user["user_id"], query)
+
+    # JSON odgovor za živo iskanje (brez znova nalaganja strani)
+    accept = request.headers.get("accept", "")
+    if "application/json" in accept or request.query_params.get("format") == "json":
+        return JSONResponse({"notes": notes, "query": query})
+
     return templates.TemplateResponse(
-        "index.html",
+        NOTES_TEMPLATE_BY_VARIANT[variant],
         {
             "request": request,
             "notes": notes,
@@ -826,6 +836,8 @@ async def search_notes(request: Request, current_user: dict = Depends(require_au
             "logged_in": True,
             "show_add_note": True,
             "show_search": True,
+            "notes_variant": variant,
+            "search_query": query,
         },
     )
 

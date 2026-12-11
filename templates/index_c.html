@@ -403,7 +403,7 @@
       </aside>
 
       <main class="board-area">
-        <div class="row">
+        <div class="row" id="notes-list">
           {% for note in notes %}
           <div class="col-md-4">
           <article class="listek mb-4" contenteditable data-note-id="{{ note.id }}" style="position: relative">
@@ -521,6 +521,117 @@
           });
         });
       });
+
+      /* Živo iskanje listkov v stranski vrstici (varianta C) */
+      (function () {
+        const searchInput = document.querySelector(".flow-search-input");
+        const notesContainer = document.getElementById("notes-list");
+        let timer = null;
+
+        if (!searchInput || !notesContainer) return;
+
+        const originalHTML = notesContainer.innerHTML;
+
+        function escapeHtml(text) {
+          if (!text) return "";
+          const div = document.createElement("div");
+          div.textContent = text;
+          return div.innerHTML;
+        }
+
+        function reattachBlurListeners() {
+          document.querySelectorAll(".listek").forEach((note) => {
+            note.addEventListener("blur", () => {
+              const noteId = note.dataset.noteId;
+              const titleElement = note.querySelector("h1");
+              const title = titleElement ? titleElement.textContent : "Nov listek";
+              let text = "";
+              note.querySelectorAll("li").forEach((item) => {
+                text += item.textContent + "\n";
+              });
+
+              fetch(`/notes/${noteId}`, {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ title: title, text: text }),
+              });
+            });
+          });
+        }
+
+        function renderNotes(notes) {
+          if (!notes || notes.length === 0) {
+            notesContainer.innerHTML =
+              '<div class="col-12"><p style="color:#e8e8e8; padding:20px; text-align:center;">Ni najdenih listkov</p></div>';
+            return;
+          }
+          let html = "";
+          notes.forEach((note) => {
+            const lines = (note.text || "")
+              .split("\n")
+              .map((l) => "<li>" + escapeHtml(l) + "</li>")
+              .join("");
+            html +=
+              '<div class="col-md-4">' +
+              '<article class="listek mb-4" contenteditable data-note-id="' +
+              note.id +
+              '" style="position: relative">' +
+              '<div class="note-actions" contenteditable="false">' +
+              '<button type="button" class="btn btn-warning" style="border: 2px solid black;" onclick="publishNote(\'' +
+              note.id +
+              '\')">' +
+              (note.is_public ? "Javno" : "Objavi") +
+              "</button>" +
+              '<button type="button" class="pin-button ' +
+              (note.is_pinned ? "is-pinned" : '') +
+              '" onclick="togglePin(\'' +
+              note.id +
+              '\')">📌</button>' +
+              "</div>" +
+              '<button type="button" class="btn btn-danger" contenteditable="false" style="position: absolute; top: 70px; right: 20px; z-index: 9 !important; border: 2px solid black;" onclick="deleteNote(\'' +
+              note.id +
+              '\')">Zbriši 🗑️</button>' +
+              "<h1>" +
+              escapeHtml(note.title) +
+              "</h1>" +
+              "<ul>" +
+              lines +
+              "</ul>" +
+              "</article>" +
+              "</div>";
+          });
+          notesContainer.innerHTML = html;
+        }
+
+        function doSearch(query) {
+          if (!query.trim()) {
+            notesContainer.innerHTML = originalHTML;
+            reattachBlurListeners();
+            return;
+          }
+          fetch("/search/?query=" + encodeURIComponent(query) + "&format=json")
+            .then((r) => r.json())
+            .then((data) => renderNotes(data.notes || []))
+            .catch((err) => {
+              console.error("Iskanje napaka:", err);
+              notesContainer.innerHTML =
+                '<div class="col-12"><p style="color:#e8e8e8; padding:20px; text-align:center;">Napaka pri iskanju</p></div>';
+            });
+        }
+
+        searchInput.addEventListener("input", (e) => {
+          clearTimeout(timer);
+          timer = setTimeout(() => doSearch(e.target.value), 300);
+        });
+
+        const form = searchInput.closest("form");
+        if (form) {
+          form.addEventListener("submit", (e) => {
+            e.preventDefault();
+            doSearch(searchInput.value);
+          });
+        }
+      })();
     </script>
 
     <br /><br />
