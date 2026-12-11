@@ -49,95 +49,117 @@
   }
   </style>
 {% if logged_in %}
-<nav
-  class="navbar navbar-dark bg-dark fixed-top"
-  style="
-    background-color: black !important;
-  "
->
-  <img
-    class="site-header-logo"
-    src="/Slike/SAN30101PP.png"
-    alt="SAN30101PP"
-  />
-  <a class="site-header-logo-link" href="/" title="Domov" aria-label="Domov"></a>
-  <div class="d-flex justify-content-between align-items-center w-100 site-header-content">
-    <div class="d-flex align-items-center">
-      <a class="navbar-brand site-header-link" href="/notes/">BELEŽKA</a>
-      <a class="navbar-brand site-header-link site-header-board-link" href="/board/" style="margin-left: 12px;"
-        >Javna deska</a
-      >
-    </div>
+  {% if notes_variant == "c" %}
+    <!-- Za variant c: glava je preazna, razen slike sharpija. Navigacija je v stranski vrstici. -->
+    <nav class="navbar navbar-dark fixed-top site-header-c" style="
+      background: transparent !important;
+      border: none;
+      box-shadow: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 56px;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      padding: 0 18px;
+    ">
+      <a href="/" title="Domov" aria-label="Domov" style="display: block;">
+        <img src="/Slike/SAN30101PP.png" alt="Logo" style="height: 40px; width: auto; display: block;">
+      </a>
+    </nav>
+  {% else %}
+    <nav
+      class="navbar navbar-dark bg-dark fixed-top"
+      style="
+        background-color: black !important;
+      "
+    >
+      <img
+        class="site-header-logo"
+        src="/Slike/SAN30101PP.png"
+        alt="SAN30101PP"
+      />
+      <a class="site-header-logo-link" href="/" title="Domov" aria-label="Domov"></a>
+      <div class="d-flex justify-content-between align-items-center w-100 site-header-content">
+        <div class="d-flex align-items-center">
+          <a class="navbar-brand site-header-link" href="/notes/">BELEŽKA</a>
+          <a class="navbar-brand site-header-link site-header-board-link" href="/board/" style="margin-left: 12px;"
+            >Javna deska</a
+          >
+        </div>
 
-    <div class="d-flex align-items-center ml-auto">
-      <a class="navbar-brand site-header-link mr-3" href="/profile">MOJA BELLEŽKA</a>
+        <div class="d-flex align-items-center ml-auto">
+          <a class="navbar-brand site-header-link mr-3" href="/profile">MOJA BELLEŽKA</a>
 
-      <form id="addNoteForm" method="post" class="mr-3">
-        <button
-          type="button"
-          class="btn btn-primary"
-          style="
-            background: black;
-            border: 2px solid white;
-            color: white;
-            font-weight: bold;
-          "
-          onclick="createNewNoteAndGoToNotes()"
-        >
-          NOV LISTEK 📃
-        </button>
-      </form>
+          <form id="addNoteForm" method="post" class="mr-3">
+            <button
+              type="button"
+              class="btn btn-primary"
+              style="
+                background: black;
+                border: 2px solid white;
+                color: white;
+                font-weight: bold;
+              "
+              onclick="createNewNoteAndGoToNotes()"
+            >
+              NOV LISTEK 📃
+            </button>
+          </form>
 
-      <form action="/search/" method="get" class="form-inline">
-        <input
-          class="form-control"
-          type="search"
-          placeholder="Išči po naslovu"
-          aria-label="Search"
-          name="query"
-          style="
-            background-color: transparent;
-            border: 2px solid white;
-            color: white;
-          "
-        />
-        <button
-          class="btn btn-outline-success"
-          type="submit"
-          style="
-            background: white;
-            color: black;
-            font-weight: bold;
-            margin-left: -20px;
-          "
-        >
-          IŠČI
-        </button>
-      </form>
-    </div>
-  </div>
-</nav>
-<script>
-  function createNewNoteAndGoToNotes() {
-    fetch("/notes/", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ title: "Nov listek", text: "" }),
-    })
-      .then((response) => {
-        if (response.ok) {
-          window.location.href = "/notes/";
-        } else {
-          console.error("Error adding note");
-        }
-      })
-      .catch((error) => {
-        console.error("Error adding note:", error);
-      });
-  }
-</script>
+          <form action="/search/" method="get" class="form-inline">
+            <input
+              class="form-control"
+              type="search"
+              placeholder="Išči po naslovu"
+              aria-label="Search"
+              name="query"
+              style="
+                background-color: transparent;
+                border: 2px solid white;
+                color: white;
+              "
+            />
+            <button
+              class="btn btn-outline-success"
+              type="submit"
+              style="
+                background: white;
+                color: black;
+                font-weight: bold;
+                margin-left: -20px;
+              "
+            >
+              IŠČI
+            </button>
+          </form>
+        </div>
+      </div>
+    </nav>
+    <script>
+      function createNewNoteAndGoToNotes() {
+        fetch("/notes/", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ title: "Nov listek", text: "" }),
+        })
+          .then((response) => {
+            if (response.ok) {
+              window.location.href = "/notes/";
+            } else {
+              console.error("Error adding note");
+            }
+          })
+          .catch((error) => {
+            console.error("Error adding note:", error);
+          });
+      }
+    </script>
+  {% endif %}
 {% else %}
 <nav class="navbar navbar-dark bg-dark fixed-top" style="background-color: black !important; background-position: 50% 50%; background-repeat: no-repeat; background-size: 300px; background-image: url('/Slike/SAN30101PP.png'); height: 60px;"></nav>
 {% endif %}
