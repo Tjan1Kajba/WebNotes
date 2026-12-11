@@ -126,20 +126,21 @@
             font-size: 16px;
         }
 
-        .nav-inline-link {
-            color: #111;
-            font-weight: 700;
-            text-decoration: underline;
-        }
-
-        .nav-inline-link:hover {
-            color: #000;
+        .card-link {
+            display: block;
+            color: inherit;
             text-decoration: none;
         }
 
-        .home-actions {
-            text-align: center;
-            margin-top: 28px;
+        .card-link:hover {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        .card-link:focus .listek,
+        .card-link:hover .listek {
+            transform: translateY(-2px);
+            transition: transform 0.15s ease;
         }
     </style>
 </head>
@@ -161,41 +162,32 @@
         <div class="home-cards">
             <div class="row">
                 <div class="col-md-4">
-                    <div class="listek yellow">
-                        <span class="icon">📃</span>
-                        <h3>Osebne beležke</h3>
-                        <p>
-                            Ustvari neomejeno lističev, jih kadarkoli uredi, izbriši ali pripni na vrh.
-                            <a class="nav-inline-link" href="/notes/">Moje beležke</a>
-                        </p>
-                    </div>
+                    <a class="card-link" href="/notes/">
+                        <div class="listek yellow">
+                            <span class="icon">📃</span>
+                            <h3>Osebne beležke</h3>
+                            <p>Ustvari neomejeno lističev, jih kadarkoli uredi, izbriši ali pripni na vrh.</p>
+                        </div>
+                    </a>
                 </div>
                 <div class="col-md-4">
-                    <div class="listek green">
-                        <span class="icon">📌</span>
-                        <h3>Javna oglasna deska</h3>
-                        <p>
-                            Objavi listič za vse uporabnike, razvrščaj objave po datumu ali številu srčkov.
-                            <a class="nav-inline-link" href="/board/">Javna oglasna deska</a>
-                        </p>
-                    </div>
+                    <a class="card-link" href="/board/">
+                        <div class="listek green">
+                            <span class="icon">📌</span>
+                            <h3>Javna oglasna deska</h3>
+                            <p>Objavi listič za vse uporabnike, razvrščaj objave po datumu ali številu srčkov.</p>
+                        </div>
+                    </a>
                 </div>
                 <div class="col-md-4">
-                    <div class="listek pink">
-                        <span class="icon">🔍</span>
-                        <h3>Iskanje in račun</h3>
-                        <p>
-                            Hitro poišči listič po naslovu, na strani Moj račun pa si oglej podatke o svojem računu.
-                            <a class="nav-inline-link" href="/profile">Moj profil</a>
-                        </p>
-                    </div>
+                    <a class="card-link" href="/profile">
+                        <div class="listek pink">
+                            <span class="icon">🔍</span>
+                            <h3>Iskanje in račun</h3>
+                            <p>Hitro poišči listič po naslovu, na strani Moj račun pa si oglej podatke o svojem računu.</p>
+                        </div>
+                    </a>
                 </div>
-            </div>
-
-            <div class="home-actions">
-                <a class="btn btn-dark btn-lg" href="/notes/">Moje beležke</a>
-                <a class="btn btn-outline-dark btn-lg ml-2" href="/board/">Javna oglasna deska</a>
-                <a class="btn btn-outline-dark btn-lg ml-2" href="/profile">Moj profil</a>
             </div>
         </div>
     </main>
