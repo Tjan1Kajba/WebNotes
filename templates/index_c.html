@@ -97,6 +97,14 @@
         background: #161616;
         color: #fff;
         font-weight: 600;
+        border-left: 4px solid #ffffaa;
+        transform: skewX(-6deg);
+        margin-left: -4px;
+        padding-left: 16px;
+      }
+      .flow-item.active .flow-icon {
+        transform: skewX(6deg);
+        display: inline-block;
       }
       .flow-item.create-note-item {
         background: #ffffaa;
@@ -317,7 +325,7 @@
             <img src="/Slike/SAN30101PP.png" alt="Dashboard" style="height: auto; width: 100%; display: block;margin-bottom:-85px;margin-top:-85px">
           </a>
           <a class="flow-item" href="/notes/">
-            <span class="flow-icon">📝</span>Moje beležke
+            <span class="flow-icon">📝</span>Moja beležka
           </a>
           <a class="flow-item" href="/board/">
             <span class="flow-icon">📋</span>Javna deska
