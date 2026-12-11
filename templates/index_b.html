@@ -243,7 +243,7 @@
     <script>
       const TOUR_STEP_KEY = "notes_b_tour_step";
       const TOUR_ACTIVE_KEY = "notes_b_tour_active";
-      const TOUR_MAX_STEP = 6;
+      const TOUR_MAX_STEP = 5;
 
       let tourCurrentTarget = null;
 
@@ -311,14 +311,14 @@
         if (step === 1) {
           return {
             selector: "#addNoteForm button",
-            message: "Korak 1/7: klikni NOV LISTEK za ustvarjanje nove beležke.",
+            message: "Korak 1/5: klikni NOV LISTEK za ustvarjanje nove beležke.",
             optional: false,
           };
         }
         if (step === 2) {
           return {
             selector: ".listek",
-            message: "Korak 2/6: uredi NASLOV in VSEBINO (alineje) prvega listka in klikni izven listka.",
+            message: "Korak 2/5: uredi NASLOV in VSEBINO (alineje) prvega listka in klikni izven listka.",
             optional: false,
             highlightPadY: 40,
             highlightPadX: 24,
@@ -327,28 +327,21 @@
         if (step === 3) {
           return {
             selector: ".listek .pin-button",
-            message: "Korak 3/6: če želiš, pripni prvi listek s klikom na 📌.",
+            message: "Korak 3/5: če želiš, pripni prvi listek s klikom na 📌.",
             optional: true,
           };
         }
         if (step === 4) {
           return {
             selector: ".listek .btn-warning",
-            message: "Korak 4/6: če želiš, klikni Objavi na prvem listku.",
+            message: "Korak 4/5: če želiš, klikni Objavi na prvem listku.",
             optional: true,
           };
         }
         if (step === 5) {
           return {
-            selector: ".listek .btn-danger",
-            message: "Korak 5/6: če želiš, lahko zbrišeš izbran listek.",
-            optional: true,
-          };
-        }
-        if (step === 6) {
-          return {
             selector: "a[href='/board/']",
-            message: "Korak 6/6: če želiš preveriti objavo na javni deski, klikni tukaj.",
+            message: "Korak 5/5: če želiš preveriti objavo na javni deski, klikni tukaj.",
             optional: true,
           };
         }
@@ -556,9 +549,6 @@
       }
 
       function deleteNote(noteId) {
-        const isTourDeleteStep =
-          getStoredValue(TOUR_ACTIVE_KEY) === "1" && getTourStep() === 5;
-
         if (confirm("Ali ste prepričani, da želite izbrisati to beležko?")) {
           fetch(`/delnotes/${noteId}`, { method: "DELETE" })
             .then((response) => {
@@ -567,10 +557,6 @@
               if (noteElement) {
                 const card = noteElement.parentElement || noteElement;
                 card.remove();
-              }
-              if (isTourDeleteStep) {
-                setTourStep(6);
-                window.setTimeout(renderTourStep, 200);
               }
             })
             .catch((error) => console.warn("Napaka pri brisanju:", error));
@@ -644,7 +630,7 @@
       const tourBoardLink = document.querySelector("a[href='/board/']");
       if (tourBoardLink) {
         tourBoardLink.addEventListener("click", function () {
-          if (getStoredValue(TOUR_ACTIVE_KEY) === "1" && getTourStep() === 6) {
+          if (getStoredValue(TOUR_ACTIVE_KEY) === "1" && getTourStep() === 5) {
             clearTour();
           }
         });
