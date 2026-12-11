@@ -48,6 +48,7 @@
     z-index: 2;
   }
   </style>
+{% if logged_in %}
 <nav
   class="navbar navbar-dark bg-dark fixed-top"
   style="
@@ -70,44 +71,7 @@
 
     <div class="d-flex align-items-center ml-auto">
       <a class="navbar-brand site-header-link mr-3" href="/profile">MOJA BELLEŽKA</a>
-      {% if show_new_note_on_board %}
-      <button
-        type="button"
-        class="btn btn-primary mr-3"
-        style="
-          background: black;
-          border: 2px solid white;
-          color: white;
-          font-weight: bold;
-        "
-        onclick="createNewNoteAndGoToNotes()"
-      >
-        NOVI LISTIČEK
-      </button>
-      <script>
-        function createNewNoteAndGoToNotes() {
-          fetch("/notes/", {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify({ title: "Nov listek", text: "" }),
-          })
-            .then((response) => {
-              if (response.ok) {
-                window.location.href = "/notes/";
-              } else {
-                console.error("Error adding note");
-              }
-            })
-            .catch((error) => {
-              console.error("Error adding note:", error);
-            });
-        }
-      </script>
-      {% endif %}
 
-      {% if show_add_note %}
       <form id="addNoteForm" method="post" class="mr-3">
         <button
           type="button"
@@ -118,14 +82,12 @@
             color: white;
             font-weight: bold;
           "
-          onclick="addNote()"
+          onclick="createNewNoteAndGoToNotes()"
         >
           NOV LISTEK 📃
         </button>
       </form>
-      {% endif %}
 
-      {% if show_search %}
       <form action="/search/" method="get" class="form-inline">
         <input
           class="form-control"
@@ -152,7 +114,30 @@
           IŠČI
         </button>
       </form>
-      {% endif %}
     </div>
   </div>
 </nav>
+<script>
+  function createNewNoteAndGoToNotes() {
+    fetch("/notes/", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ title: "Nov listek", text: "" }),
+    })
+      .then((response) => {
+        if (response.ok) {
+          window.location.href = "/notes/";
+        } else {
+          console.error("Error adding note");
+        }
+      })
+      .catch((error) => {
+        console.error("Error adding note:", error);
+      });
+  }
+</script>
+{% else %}
+<nav class="navbar navbar-dark bg-dark fixed-top" style="background-color: black !important; background-position: 50% 50%; background-repeat: no-repeat; background-size: 300px; background-image: url('/Slike/SAN30101PP.png'); height: 60px;"></nav>
+{% endif %}

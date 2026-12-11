@@ -227,19 +227,43 @@ async def get_register_page(request: Request):
 @app.get("/o-nas", response_class=HTMLResponse)
 @app.get("/o-nas/", response_class=HTMLResponse)
 async def get_about_page(request: Request):
-    return templates.TemplateResponse("o-nas.html", {"request": request})
+    current_user = await get_current_user(request)
+    return templates.TemplateResponse(
+        "o-nas.html",
+        {
+            "request": request,
+            "logged_in": bool(current_user),
+            "username": current_user["username"] if current_user else None,
+        },
+    )
 
 
 @app.get("/faq", response_class=HTMLResponse)
 @app.get("/faq/", response_class=HTMLResponse)
 async def get_faq_page(request: Request):
-    return templates.TemplateResponse("faq.html", {"request": request})
+    current_user = await get_current_user(request)
+    return templates.TemplateResponse(
+        "faq.html",
+        {
+            "request": request,
+            "logged_in": bool(current_user),
+            "username": current_user["username"] if current_user else None,
+        },
+    )
 
 
 @app.get("/404", response_class=HTMLResponse)
 @app.get("/404/", response_class=HTMLResponse)
 async def get_404_page(request: Request):
-    return templates.TemplateResponse("404.html", {"request": request})
+    current_user = await get_current_user(request)
+    return templates.TemplateResponse(
+        "404.html",
+        {
+            "request": request,
+            "logged_in": bool(current_user),
+            "username": current_user["username"] if current_user else None,
+        },
+    )
 
 
 @app.post("/login")
@@ -351,6 +375,7 @@ async def read_notes(request: Request, current_user: dict = Depends(require_auth
             "request": request,
             "notes": notes,
             "username": current_user["username"],
+            "logged_in": True,
             "show_add_note": True,
             "show_search": True,
         },
@@ -495,6 +520,7 @@ async def public_board(request: Request):
             "request": request,
             "notes": notes,
             "username": current_user["username"] if current_user else None,
+            "logged_in": bool(current_user),
             "show_new_note_on_board": True,
             "sort_order": sort_order,
         },
@@ -733,6 +759,7 @@ async def search_notes(request: Request, current_user: dict = Depends(require_au
             "request": request,
             "notes": notes,
             "username": current_user["username"],
+            "logged_in": True,
             "show_add_note": True,
             "show_search": True,
         },
@@ -789,6 +816,7 @@ async def get_profile(request: Request, current_user: dict = Depends(require_aut
         "profile.html",
         {
             "request": request,
+            "logged_in": True,
             "username": current_user["username"],
             "user_id": current_user["user_id"],
             "created_at": fmt(created_at),
