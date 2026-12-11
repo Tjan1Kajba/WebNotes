@@ -40,6 +40,18 @@
         line-height: 1.4;
       }
 
+      .tour-close {
+        position: fixed;
+        top: 78px;
+        right: 16px;
+        z-index: 2200;
+        display: none;
+      }
+
+      .tour-close.active {
+        display: inline-block;
+      }
+
       .site-footer a {
         color: white;
         font-size: 16px;
@@ -118,7 +130,7 @@
         font-size: 0.93rem;
         line-height: 1.35;
         box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
-        pointer-events: none;
+        pointer-events: auto;
       }
 
     </style>
@@ -170,6 +182,7 @@
       <div id="tourSpotlight" class="tour-spotlight"></div>
       <div id="tourTooltip" class="tour-tooltip"></div>
     </div>
+    <button id="tourCloseBtn" type="button" class="btn btn-light btn-sm tour-close">Zapri vodič ✕</button>
 
     <script>
       const TOUR_STEP_KEY = "notes_b_tour_step";
@@ -229,6 +242,7 @@
         const overlay = document.getElementById("tourOverlay");
         const spotlight = document.getElementById("tourSpotlight");
         const tooltip = document.getElementById("tourTooltip");
+        const closeBtn = document.getElementById("tourCloseBtn");
         if (!overlay || !spotlight || !tooltip || !targetElement) {
           return;
         }
@@ -243,19 +257,26 @@
         spotlight.style.left = `${left}px`;
         spotlight.style.top = `${top}px`;
 
-        tooltip.textContent = message;
+        tooltip.innerHTML = `${message}<div style="margin-top:8px;"><button type="button" class="btn btn-outline-dark btn-sm" onclick="clearTour()">Zapri</button></div>`;
         const tooltipTop = Math.min(window.innerHeight - 80, top + diameter + 12);
         const tooltipLeft = Math.min(window.innerWidth - 320, Math.max(12, left));
         tooltip.style.top = `${tooltipTop}px`;
         tooltip.style.left = `${tooltipLeft}px`;
 
         overlay.classList.add("active");
+        if (closeBtn) {
+          closeBtn.classList.add("active");
+        }
       }
 
       function hideTourOverlay() {
         const overlay = document.getElementById("tourOverlay");
+        const closeBtn = document.getElementById("tourCloseBtn");
         if (overlay) {
           overlay.classList.remove("active");
+        }
+        if (closeBtn) {
+          closeBtn.classList.remove("active");
         }
       }
 
@@ -280,6 +301,11 @@
 
         const target = document.querySelector(config.selector);
         if (!target) {
+          if (step === 2 || step === 3) {
+            setTourStep(1);
+            setTimeout(renderTourStep, 150);
+            return;
+          }
           hideTourOverlay();
           return;
         }
@@ -392,6 +418,11 @@
         });
       }
 
+      const tourCloseBtn = document.getElementById("tourCloseBtn");
+      if (tourCloseBtn) {
+        tourCloseBtn.addEventListener("click", clearTour);
+      }
+
       window.addEventListener("resize", function () {
         if (localStorage.getItem(TOUR_ACTIVE_KEY) === "1") {
           renderTourStep();
@@ -407,7 +438,9 @@
         }
       });
 
-      startTour();
+      document.addEventListener("DOMContentLoaded", function () {
+        startTour();
+      });
     </script>
 
     <br /><br />
