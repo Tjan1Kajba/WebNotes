@@ -48,18 +48,80 @@
       }
 
       .flow-nav {
-        border: 2px solid #1f1f1f;
+        background: #0b0b0b;
+        border: 1px solid #1f1f1f;
         border-radius: 12px;
-        padding: 16px;
-        background: #f5f5f5;
+        padding: 0;
         position: sticky;
         top: 85px;
         align-self: start;
+        color: #e8e8e8;
+        font-family: Arial, sans-serif;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
       }
-
-      .flow-nav h2 {
-        font-size: 1.1rem;
-        margin-bottom: 10px;
+      .flow-nav a {
+        color: inherit;
+        text-decoration: none;
+      }
+      /* črna glava na vrhu stranske vrstice, brez vsebine */
+      .flow-header {
+        background: #000;
+        height: 56px;
+      }
+      .flow-menu {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+        padding: 14px 12px;
+      }
+      .flow-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 12px;
+        border-radius: 8px;
+        color: #b9b9b9;
+        font-size: 0.94rem;
+        cursor: pointer;
+      }
+      .flow-item:hover {
+        background: #161616;
+        color: #fff;
+      }
+      .flow-item.active {
+        background: #161616;
+        color: #fff;
+        font-weight: 600;
+      }
+      .flow-icon {
+        font-size: 1.12rem;
+        width: 26px;
+        text-align: center;
+        line-height: 1;
+      }
+      .flow-divider {
+        border: none;
+        height: 1px;
+        background: #232323;
+        margin: 18px 8px;
+      }
+      .flow-section-label {
+        display: block;
+        font-size: 0.72rem;
+        text-transform: uppercase;
+        letter-spacing: 0.09em;
+        color: #7a7a7a;
+        padding: 0 12px;
+        margin-bottom: 7px;
+      }
+      .flow-actions {
+        margin-top: 16px;
+        padding: 12px 12px 8px;
+        border-top: 1px solid #232323;
+      }
+      .flow-actions .btn {
+        width: 100%;
+        margin-bottom: 8px;
       }
 
       .flow-step {
@@ -189,32 +251,35 @@
 
     <div class="workspace">
       <aside class="flow-nav">
-        <h2>Navigacija po korakih</h2>
+        <!-- črna glava na vrhu, brez vsebine -->
+        <div class="flow-header" aria-hidden="true"></div>
 
-        <div class="flow-step">
-          <strong>1) Ustvari listek</strong>
-          Dodaj listek s klikom na spodnji gumb.
+        <nav class="flow-menu" aria-label="Navigacija po strani">
+          <a class="flow-item active" href="/notes/">
+            <span class="flow-icon">🏠</span>Dashboard
+          </a>
+          <a class="flow-item" href="/notes/">
+            <span class="flow-icon">📝</span>Moje beležke
+          </a>
+          <hr class="flow-divider">
+          <span class="flow-section-label">Navigacija</span>
+          <a class="flow-item" href="/profile">
+            <span class="flow-icon">👤</span>Profil
+          </a>
+          <a class="flow-item" href="/faq/">
+            <span class="flow-icon">❓</span>Pomoč
+          </a>
+          <a class="flow-item" href="/o-nas/">
+            <span class="flow-icon">ℹ️</span>O nas
+          </a>
+        </nav>
+
+        <div class="flow-actions">
+          <button class="btn btn-dark btn-block mb-2" type="button" onclick="createThreeBulletNote()">
+            Nov listek s 3 alinejami
+          </button>
+          <a class="btn btn-outline-dark btn-block" href="/board/">Javna deska</a>
         </div>
-
-        <div class="flow-step">
-          <strong>2) Vnesi vsebino</strong>
-          V naslov in seznam dodaj 3 alineje.
-        </div>
-
-        <div class="flow-step">
-          <strong>3) Objavi</strong>
-          Pri listku klikni <em>Objavi</em>.
-        </div>
-
-        <div class="flow-step mb-3">
-          <strong>4) Preveri javno desko</strong>
-          Na javni deski preveri prikaz objave.
-        </div>
-
-        <button class="btn btn-dark btn-block mb-2" type="button" onclick="createThreeBulletNote()">
-          Nov listek s 3 alinejami
-        </button>
-        <a class="btn btn-outline-dark btn-block" href="/board/">Javna deska</a>
       </aside>
 
       <main class="board-area">
