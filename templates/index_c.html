@@ -50,10 +50,10 @@
       .flow-nav {
         position: fixed;
         left: 0;
-        top: 56px;
-        bottom: 52px;
+        top: 0;
+        bottom: 0;
         width: 280px;
-        height: auto;
+        height: 100vh;
         overflow-y: auto;
         z-index: 50;
         background: #0b0b0b;
@@ -258,10 +258,11 @@
         .flow-nav {
           position: fixed;
           left: 0;
-          top: 56px;
-          bottom: 52px;
+          top: 0;
+          bottom: 0;
           width: 100%;
           max-width: 280px;
+          height: 100vh;
           z-index: 60;
         }
         main.board-area {
@@ -314,7 +315,6 @@
       </aside>
 
       <main class="board-area">
-        <h1>Moja beležka – urejena delovna površina</h1>
         <div class="row">
           {% for note in notes %}
           <div class="col-md-3">
