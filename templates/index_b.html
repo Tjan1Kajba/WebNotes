@@ -243,7 +243,7 @@
     <script>
       const TOUR_STEP_KEY = "notes_b_tour_step";
       const TOUR_ACTIVE_KEY = "notes_b_tour_active";
-      const TOUR_MAX_STEP = 7;
+      const TOUR_MAX_STEP = 6;
 
       let tourCurrentTarget = null;
 
@@ -318,47 +318,39 @@
         if (step === 2) {
           return {
             selector: ".listek h1",
-            message: "Korak 2/7: uredi NASLOV prvega listka in klikni izven listka.",
+            message: "Korak 2/6: uredi NASLOV in VSEBINO (alineje) prvega listka in klikni izven listka.",
             optional: false,
           };
         }
         if (step === 3) {
           return {
-            selector: ".listek ul",
-            message: "Korak 3/7: uredi VSEBINO (alineje) prvega listka in klikni izven listka.",
-            optional: false,
-            highlightPadY: 90,
-            highlightPadX: 24,
+            selector: ".listek .pin-button",
+            message: "Korak 3/6: če želiš, pripni prvi listek s klikom na 📌.",
+            optional: true,
           };
         }
         if (step === 4) {
           return {
-            selector: ".listek .pin-button",
-            message: "Korak 4/7: če želiš, pripni prvi listek s klikom na 📌.",
+            selector: ".listek .btn-warning",
+            message: "Korak 4/6: če želiš, klikni Objavi na prvem listku.",
             optional: true,
           };
         }
         if (step === 5) {
           return {
-            selector: ".listek .btn-warning",
-            message: "Korak 5/7: če želiš, klikni Objavi na prvem listku.",
+            selector: ".listek .btn-danger",
+            message: "Korak 5/6: če želiš, lahko zbrišeš izbran listek.",
             optional: true,
           };
         }
         if (step === 6) {
           return {
-            selector: ".listek .btn-danger",
-            message: "Korak 6/7: če želiš, lahko zbrišeš izbran listek.",
-            optional: true,
-          };
-        }
-        if (step === 7) {
-          return {
             selector: "a[href='/board/']",
-            message: "Korak 7/7: če želiš preveriti objavo na javni deski, klikni tukaj.",
+            message: "Korak 6/6: če želiš preveriti objavo na javni deski, klikni tukaj.",
             optional: true,
           };
         }
+
         return null;
       }
 
@@ -521,7 +513,7 @@
         const firstCard = getFirstNoteCard();
         const isTourPublishingStep =
           getStoredValue(TOUR_ACTIVE_KEY) === "1" &&
-          getTourStep() === 5 &&
+          getTourStep() === 4 &&
           firstCard &&
           String(firstCard.dataset.noteId) === String(noteId);
 
@@ -532,7 +524,7 @@
           })
           .then((data) => {
             if (data && data.published) {
-              if (isTourPublishingStep) setTourStep(6);
+              if (isTourPublishingStep) setTourStep(5);
               location.reload();
             }
           })
@@ -543,7 +535,7 @@
         const firstCard = getFirstNoteCard();
         const isTourPinStep =
           getStoredValue(TOUR_ACTIVE_KEY) === "1" &&
-          getTourStep() === 4 &&
+          getTourStep() === 3 &&
           firstCard &&
           String(firstCard.dataset.noteId) === String(noteId);
 
@@ -554,7 +546,7 @@
           })
           .then((data) => {
             if (data && typeof data.pinned === "boolean") {
-              if (isTourPinStep) setTourStep(5);
+              if (isTourPinStep) setTourStep(4);
               location.reload();
             }
           })
@@ -563,7 +555,7 @@
 
       function deleteNote(noteId) {
         const isTourDeleteStep =
-          getStoredValue(TOUR_ACTIVE_KEY) === "1" && getTourStep() === 6;
+          getStoredValue(TOUR_ACTIVE_KEY) === "1" && getTourStep() === 5;
 
         if (confirm("Ali ste prepričani, da želite izbrisati to beležko?")) {
           fetch(`/delnotes/${noteId}`, { method: "DELETE" })
@@ -575,7 +567,7 @@
                 card.remove();
               }
               if (isTourDeleteStep) {
-                setTourStep(7);
+                setTourStep(6);
                 window.setTimeout(renderTourStep, 200);
               }
             })
@@ -612,17 +604,17 @@
           const currentText = text.trim();
           const currentTitle = (title || "").trim();
 
-          const isTourTitleStep =
+          const isTourTitleContentStep =
             getStoredValue(TOUR_ACTIVE_KEY) === "1" &&
             getTourStep() === 2 &&
             firstCard === note;
 
-          const isTourContentStep =
-            getStoredValue(TOUR_ACTIVE_KEY) === "1" &&
-            getTourStep() === 3 &&
-            firstCard === note;
-
-          if (isTourTitleStep && firstSnapshot && currentTitle !== firstSnapshot.title) {
+          if (
+            isTourTitleContentStep &&
+            firstSnapshot &&
+            (currentTitle !== firstSnapshot.title ||
+              (currentText !== firstSnapshot.text && currentText.length > 0))
+          ) {
             setTourStep(3);
             setStoredValue(
               "notes_b_first_snapshot",
@@ -633,11 +625,6 @@
             );
             window.setTimeout(renderTourStep, 200);
             return;
-          }
-
-          if (isTourContentStep && firstSnapshot && currentText !== firstSnapshot.text && currentText.length > 0) {
-            setTourStep(4);
-            window.setTimeout(renderTourStep, 200);
           }
         });
       });
@@ -655,7 +642,7 @@
       const tourBoardLink = document.querySelector("a[href='/board/']");
       if (tourBoardLink) {
         tourBoardLink.addEventListener("click", function () {
-          if (getStoredValue(TOUR_ACTIVE_KEY) === "1" && getTourStep() === 7) {
+          if (getStoredValue(TOUR_ACTIVE_KEY) === "1" && getTourStep() === 6) {
             clearTour();
           }
         });
