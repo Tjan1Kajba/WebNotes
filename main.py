@@ -320,6 +320,14 @@ async def login(request: Request):
             secure=False,
             samesite="lax",
         )
+        # vezano na prijavo: naključna varianta 33,33 %, velja dokler se uporabnik ne odjavi
+        response.set_cookie(
+            key="notes_variant",
+            value=random.choice(NOTES_VARIANTS),
+            max_age=SESSION_EXPIRY_HOURS * 3600,
+            secure=False,
+            samesite="lax",
+        )
         return response
 
     raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid username or password")
@@ -401,11 +409,9 @@ def _resolve_notes_variant(request: Request, forced_variant: Optional[str] = Non
     if forced_variant in NOTES_VARIANTS:
         return forced_variant, True
 
-    cookie_variant = request.cookies.get("notes_variant")
-    if cookie_variant in NOTES_VARIANTS:
-        return cookie_variant, False
-
-    return random.choice(NOTES_VARIANTS), True
+    # vsak scenarij (a, b, c) ima enake 33,33 % verjetnosti ob vsaki nalagani;
+    # ni lepjenja v piškotek, tako da se b (in a, c) pojavi enako pogosto
+    return random.choice(NOTES_VARIANTS), False
 
 
 def _render_notes_page(request: Request, current_user: dict, forced_variant: Optional[str] = None):
