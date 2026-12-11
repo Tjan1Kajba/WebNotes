@@ -164,6 +164,8 @@
       .tour-tooltip {
         position: fixed;
         max-width: 290px;
+        max-height: calc(100vh - 24px);
+        overflow: auto;
         background: #fff;
         color: #111;
         border: 2px solid #222;
@@ -175,6 +177,9 @@
         pointer-events: auto;
       }
 
+      .tour-tooltip button {
+        white-space: nowrap;
+      }
     </style>
   </head>
 
@@ -242,19 +247,52 @@
 
       let tourCurrentTarget = null;
 
+      function getStoredValue(key) {
+        try {
+          return localStorage.getItem(key);
+        } catch (error) {
+          console.warn("Shramba vodiča ni dostopna:", error);
+          return null;
+        }
+      }
+
+      function setStoredValue(key, value) {
+        try {
+          localStorage.setItem(key, String(value));
+          return true;
+        } catch (error) {
+          console.warn("Shramba vodiča ni dostopna:", error);
+          return false;
+        }
+      }
+
+      function removeStoredValue(key) {
+        try {
+          localStorage.removeItem(key);
+        } catch (error) {
+          console.warn("Shramba vodiča ni dostopna:", error);
+        }
+      }
+
       function getTourStep() {
-        const value = Number(localStorage.getItem(TOUR_STEP_KEY) || "0");
-        return Number.isNaN(value) ? 0 : value;
+        const value = Number(getStoredValue(TOUR_STEP_KEY) || "0");
+        if (!Number.isFinite(value) || value < 1 || value > TOUR_MAX_STEP) {
+          return 0;
+        }
+        return value;
       }
 
       function setTourStep(step) {
-        localStorage.setItem(TOUR_STEP_KEY, String(step));
+        if (!Number.isFinite(step) || step < 1) {
+          return;
+        }
+        setStoredValue(TOUR_STEP_KEY, Math.min(step, TOUR_MAX_STEP));
       }
 
       function clearTour() {
-        localStorage.removeItem(TOUR_STEP_KEY);
-        localStorage.removeItem(TOUR_ACTIVE_KEY);
-        localStorage.removeItem("notes_b_first_snapshot");
+        removeStoredValue(TOUR_STEP_KEY);
+        removeStoredValue(TOUR_ACTIVE_KEY);
+        removeStoredValue("notes_b_first_snapshot");
         hideTourOverlay();
       }
 
@@ -266,7 +304,7 @@
         }
 
         setTourStep(currentStep + 1);
-        setTimeout(renderTourStep, 100);
+        window.setTimeout(renderTourStep, 100);
       }
 
       function getTourConfig(step) {
@@ -289,6 +327,8 @@
             selector: ".listek ul",
             message: "Korak 3/7: uredi VSEBINO (alineje) prvega listka in klikni izven listka.",
             optional: false,
+            highlightPadY: 90,
+            highlightPadX: 24,
           };
         }
         if (step === 4) {
@@ -353,28 +393,53 @@
           return;
         }
 
-        const rect = targetElement.getBoundingClientRect();
-        const padX = Math.max(8, Math.min(20, rect.width * 0.12));
-        const padY = Math.max(8, Math.min(18, rect.height * 0.2));
-        const width = Math.min(window.innerWidth - 12, Math.max(44, rect.width + padX * 2));
-        const height = Math.min(window.innerHeight - 12, Math.max(34, rect.height + padY * 2));
-        const left = Math.max(6, Math.min(window.innerWidth - width - 6, rect.left - padX));
-        const top = Math.max(6, Math.min(window.innerHeight - height - 6, rect.top - padY));
+        let left;
+        let top;
+        let width;
+        let height;
 
-        const targetRadius = Number.parseFloat(window.getComputedStyle(targetElement).borderRadius) || 8;
+        if (targetElement === document.body) {
+          width = 0;
+          height = 0;
+          left = 0;
+          top = 0;
+        } else {
+          const rect = targetElement.getBoundingClientRect();
+          if (!rect || rect.width === 0 || rect.height === 0) {
+            return;
+          }
+
+          const padX = config.highlightPadX
+            ? config.highlightPadX
+            : Math.max(8, Math.min(20, rect.width * 0.12));
+          const padY = config.highlightPadY
+            ? config.highlightPadY
+            : Math.max(8, Math.min(18, rect.height * 0.2));
+          width = Math.min(window.innerWidth - 12, Math.max(44, rect.width + padX * 2));
+          height = Math.min(window.innerHeight - 12, Math.max(34, rect.height + padY * 2));
+          left = Math.max(6, Math.min(window.innerWidth - width - 6, rect.left - padX));
+          top = Math.max(6, Math.min(window.innerHeight - height - 6, rect.top - padY));
+        }
 
         spotlight.style.width = `${width}px`;
         spotlight.style.height = `${height}px`;
         spotlight.style.left = `${left}px`;
         spotlight.style.top = `${top}px`;
-        spotlight.style.borderRadius = `${Math.max(10, Math.min(20, targetRadius + 6))}px`;
+        spotlight.style.borderWidth = targetElement === document.body ? "0" : "3px";
+        spotlight.style.borderRadius = targetElement === document.body ? "0" : "12px";
 
-        const skipButton = config.optional
-          ? '<button type="button" class="btn btn-dark btn-sm" style="margin-left:6px;" onclick="nextTourStep()">Preskoči korak</button>'
-          : "";
-        tooltip.innerHTML = `${config.message}<div style="margin-top:8px;"><button type="button" class="btn btn-outline-dark btn-sm" onclick="clearTour()">Zapri</button>${skipButton}</div>`;
-        const tooltipTop = Math.min(window.innerHeight - 80, top + height + 12);
-        const tooltipLeft = Math.min(window.innerWidth - 320, Math.max(12, left));
+        const nextButton = '<button type="button" class="btn btn-primary btn-sm" style="margin-left:6px;" onclick="nextTourStep()">Naprej</button>';
+        tooltip.innerHTML = `${config.message}<div style="margin-top:8px;"><button type="button" class="btn btn-outline-dark btn-sm" onclick="clearTour()">Zapri</button>${nextButton}</div>`;
+
+        let tooltipTop;
+        let tooltipLeft;
+        if (targetElement === document.body) {
+          tooltipTop = Math.max(12, Math.round(window.innerHeight / 2 - 60));
+          tooltipLeft = Math.max(12, Math.round(window.innerWidth / 2 - 145));
+        } else {
+          tooltipTop = Math.max(12, Math.min(window.innerHeight - 100, top + height + 12));
+          tooltipLeft = Math.max(12, Math.min(window.innerWidth - 302, left));
+        }
         tooltip.style.top = `${tooltipTop}px`;
         tooltip.style.left = `${tooltipLeft}px`;
 
@@ -396,7 +461,7 @@
       }
 
       function renderTourStep() {
-        const isActive = localStorage.getItem(TOUR_ACTIVE_KEY) === "1";
+        const isActive = getStoredValue(TOUR_ACTIVE_KEY) === "1";
         if (!isActive) {
           hideTourOverlay();
           return;
@@ -414,26 +479,37 @@
           return;
         }
 
-        const target = document.querySelector(config.selector);
+        let target = null;
+        try {
+          target = document.querySelector(config.selector);
+        } catch (error) {
+          console.warn("Neveljaven cilj vodiča:", error);
+        }
+
         if (!target) {
-          if (step >= 2 && step <= 6) {
-            setTourStep(1);
-            setTimeout(renderTourStep, 150);
-            return;
-          }
-          hideTourOverlay();
+          const fallbackConfig = {
+            ...config,
+            message: `Cilj koraka ${step}/${TOUR_MAX_STEP} trenutno ni dosegljiv. Lahko nadaljuješ z gumbom Naprej.`,
+          };
+          showTourOverlay(document.body, fallbackConfig);
+          tourCurrentTarget = null;
           return;
         }
 
-        target.scrollIntoView({ behavior: "smooth", block: "center", inline: "center" });
+        try {
+          target.scrollIntoView({ behavior: "smooth", block: "center", inline: "center" });
+        } catch (error) {
+          console.warn("Pomikanje do koraka vodiča ni uspelo:", error);
+        }
+
         tourCurrentTarget = target;
-        setTimeout(() => {
+        window.setTimeout(() => {
           showTourOverlay(target, config);
         }, 220);
       }
 
       function startTour() {
-        localStorage.setItem(TOUR_ACTIVE_KEY, "1");
+        setStoredValue(TOUR_ACTIVE_KEY, "1");
         const currentStep = getTourStep();
         if (currentStep < 1 || currentStep > TOUR_MAX_STEP) {
           setTourStep(1);
@@ -444,60 +520,66 @@
       function publishNote(noteId) {
         const firstCard = getFirstNoteCard();
         const isTourPublishingStep =
-          localStorage.getItem(TOUR_ACTIVE_KEY) === "1" &&
+          getStoredValue(TOUR_ACTIVE_KEY) === "1" &&
           getTourStep() === 5 &&
           firstCard &&
           String(firstCard.dataset.noteId) === String(noteId);
 
         fetch(`/notes/${noteId}/publish`, { method: "POST" })
-          .then((response) => response.json())
+          .then((response) => {
+            if (!response.ok) throw new Error("Objava ni uspela.");
+            return response.json();
+          })
           .then((data) => {
             if (data && data.published) {
-              if (isTourPublishingStep) {
-                setTourStep(6);
-              }
+              if (isTourPublishingStep) setTourStep(6);
               location.reload();
             }
-          });
+          })
+          .catch((error) => console.warn("Napaka pri objavi:", error));
       }
 
       function togglePin(noteId) {
         const firstCard = getFirstNoteCard();
         const isTourPinStep =
-          localStorage.getItem(TOUR_ACTIVE_KEY) === "1" &&
+          getStoredValue(TOUR_ACTIVE_KEY) === "1" &&
           getTourStep() === 4 &&
           firstCard &&
           String(firstCard.dataset.noteId) === String(noteId);
 
         fetch(`/notes/${noteId}/pin`, { method: "POST" })
-          .then((response) => response.json())
+          .then((response) => {
+            if (!response.ok) throw new Error("Sprememba pripenjanja ni uspela.");
+            return response.json();
+          })
           .then((data) => {
             if (data && typeof data.pinned === "boolean") {
-              if (isTourPinStep) {
-                setTourStep(5);
-              }
+              if (isTourPinStep) setTourStep(5);
               location.reload();
             }
-          });
+          })
+          .catch((error) => console.warn("Napaka pri pripenjanju:", error));
       }
 
       function deleteNote(noteId) {
         const isTourDeleteStep =
-          localStorage.getItem(TOUR_ACTIVE_KEY) === "1" && getTourStep() === 6;
+          getStoredValue(TOUR_ACTIVE_KEY) === "1" && getTourStep() === 6;
 
         if (confirm("Ali ste prepričani, da želite izbrisati to beležko?")) {
-          fetch(`/delnotes/${noteId}`, { method: "DELETE" }).then((response) => {
-            if (response.ok) {
+          fetch(`/delnotes/${noteId}`, { method: "DELETE" })
+            .then((response) => {
+              if (!response.ok) throw new Error("Brisanje ni uspelo.");
               const noteElement = document.querySelector(`[data-note-id="${noteId}"]`);
               if (noteElement) {
-                noteElement.parentElement.remove();
+                const card = noteElement.parentElement || noteElement;
+                card.remove();
               }
               if (isTourDeleteStep) {
                 setTourStep(7);
-                setTimeout(renderTourStep, 200);
+                window.setTimeout(renderTourStep, 200);
               }
-            }
-          });
+            })
+            .catch((error) => console.warn("Napaka pri brisanju:", error));
         }
       }
 
@@ -517,40 +599,45 @@
               "Content-Type": "application/json",
             },
             body: JSON.stringify({ title: title, text: text }),
-          });
+          }).catch((error) => console.warn("Shranjevanje listka ni uspelo:", error));
 
           const firstCard = getFirstNoteCard();
-          const firstSnapshotRaw = localStorage.getItem("notes_b_first_snapshot");
-          const firstSnapshot = firstSnapshotRaw ? JSON.parse(firstSnapshotRaw) : null;
+          const firstSnapshotRaw = getStoredValue("notes_b_first_snapshot");
+          let firstSnapshot = null;
+          try {
+            firstSnapshot = firstSnapshotRaw ? JSON.parse(firstSnapshotRaw) : null;
+          } catch (error) {
+            console.warn("Shranjen podatki vodiča niso veljavni:", error);
+          }
           const currentText = text.trim();
           const currentTitle = (title || "").trim();
 
           const isTourTitleStep =
-            localStorage.getItem(TOUR_ACTIVE_KEY) === "1" &&
+            getStoredValue(TOUR_ACTIVE_KEY) === "1" &&
             getTourStep() === 2 &&
             firstCard === note;
 
           const isTourContentStep =
-            localStorage.getItem(TOUR_ACTIVE_KEY) === "1" &&
+            getStoredValue(TOUR_ACTIVE_KEY) === "1" &&
             getTourStep() === 3 &&
             firstCard === note;
 
           if (isTourTitleStep && firstSnapshot && currentTitle !== firstSnapshot.title) {
             setTourStep(3);
-            localStorage.setItem(
+            setStoredValue(
               "notes_b_first_snapshot",
               JSON.stringify({
                 title: currentTitle,
                 text: currentText,
               })
             );
-            setTimeout(renderTourStep, 200);
+            window.setTimeout(renderTourStep, 200);
             return;
           }
 
           if (isTourContentStep && firstSnapshot && currentText !== firstSnapshot.text && currentText.length > 0) {
             setTourStep(4);
-            setTimeout(renderTourStep, 200);
+            window.setTimeout(renderTourStep, 200);
           }
         });
       });
@@ -558,9 +645,9 @@
       const createNoteButton = document.querySelector("#addNoteForm button");
       if (createNoteButton) {
         createNoteButton.addEventListener("click", function () {
-          if (localStorage.getItem(TOUR_ACTIVE_KEY) === "1" && getTourStep() === 1) {
+          if (getStoredValue(TOUR_ACTIVE_KEY) === "1" && getTourStep() === 1) {
             setTourStep(2);
-            localStorage.removeItem("notes_b_first_snapshot");
+            removeStoredValue("notes_b_first_snapshot");
           }
         });
       }
@@ -568,7 +655,7 @@
       const tourBoardLink = document.querySelector("a[href='/board/']");
       if (tourBoardLink) {
         tourBoardLink.addEventListener("click", function () {
-          if (localStorage.getItem(TOUR_ACTIVE_KEY) === "1" && getTourStep() === 7) {
+          if (getStoredValue(TOUR_ACTIVE_KEY) === "1" && getTourStep() === 7) {
             clearTour();
           }
         });
@@ -580,13 +667,13 @@
       }
 
       window.addEventListener("resize", function () {
-        if (localStorage.getItem(TOUR_ACTIVE_KEY) === "1") {
+        if (getStoredValue(TOUR_ACTIVE_KEY) === "1") {
           renderTourStep();
         }
       });
 
       window.addEventListener("scroll", function () {
-        if (localStorage.getItem(TOUR_ACTIVE_KEY) === "1" && tourCurrentTarget) {
+        if (getStoredValue(TOUR_ACTIVE_KEY) === "1" && tourCurrentTarget) {
           const config = getTourConfig(getTourStep());
           if (config) {
             showTourOverlay(tourCurrentTarget, config);
@@ -597,7 +684,7 @@
       document.addEventListener("DOMContentLoaded", function () {
         const firstSnapshot = getFirstNoteSnapshot();
         if (firstSnapshot) {
-          localStorage.setItem("notes_b_first_snapshot", JSON.stringify(firstSnapshot));
+          setStoredValue("notes_b_first_snapshot", JSON.stringify(firstSnapshot));
         }
         startTour();
       });
