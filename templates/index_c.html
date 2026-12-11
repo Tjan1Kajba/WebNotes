@@ -264,6 +264,13 @@
           height: 100vh;
           z-index: 60;
         }
+        /* Na mobilnih napravah glava zasleze celo širino, ker stranska vrstica pokrije levo stran */
+        @media (max-width: 992px) {
+          .site-header-c {
+            left: 0 !important;
+            right: 0;
+          }
+        }
         main.board-area {
           margin-left: 0;
           padding-top: 70px;
