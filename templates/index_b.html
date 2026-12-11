@@ -317,9 +317,11 @@
         }
         if (step === 2) {
           return {
-            selector: ".listek h1",
+            selector: ".listek",
             message: "Korak 2/6: uredi NASLOV in VSEBINO (alineje) prvega listka in klikni izven listka.",
             optional: false,
+            highlightPadY: 40,
+            highlightPadX: 24,
           };
         }
         if (step === 3) {
