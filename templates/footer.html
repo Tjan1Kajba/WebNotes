@@ -6,8 +6,10 @@
   <div style="position: relative; width: 100%; line-height: 1.4;">
     <div style="text-align: center;">Beležka - Kajba</div>
     <div style="display: flex; justify-content: center; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 6px;">
+      {% if notes_variant != "c" %}
       <p style="margin: 0;"><a href="/o-nas" style="color: white; text-decoration: underline; margin-right: 20px;">O nas</a></p>
       <p style="margin: 0;"><a href="/faq" style="color: white; text-decoration: underline; margin-left: 20px;">FAQ</a></p>
+      {% endif %}
     </div>
     {% if username %}
     <div style="position: absolute; right: 0; top: 0; white-space: nowrap;">
