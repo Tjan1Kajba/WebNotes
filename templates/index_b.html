@@ -296,7 +296,7 @@
         hideTourOverlay();
       }
 
-      function nextTourStep() {
+      function goToNextTourStep() {
         const currentStep = getTourStep();
         if (currentStep >= TOUR_MAX_STEP) {
           clearTour();
@@ -428,7 +428,7 @@
         spotlight.style.borderWidth = targetElement === document.body ? "0" : "3px";
         spotlight.style.borderRadius = targetElement === document.body ? "0" : "12px";
 
-        const nextButton = '<button type="button" class="btn btn-primary btn-sm" style="margin-left:6px;" onclick="nextTourStep()">Naprej</button>';
+        const nextButton = '<button type="button" class="btn btn-primary btn-sm" style="margin-left:6px;" onclick="goToNextTourStep()">Nadaljuj na naslednji korak</button>';
         tooltip.innerHTML = `${config.message}<div style="margin-top:8px;"><button type="button" class="btn btn-outline-dark btn-sm" onclick="clearTour()">Zapri</button>${nextButton}</div>`;
 
         let tooltipTop;
