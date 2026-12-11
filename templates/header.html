@@ -11,6 +11,7 @@
     white-space: nowrap;
     text-decoration: none;
   }
+
   .navbar-brand.site-header-board-link {
     color: #fff;
     text-shadow:
@@ -20,6 +21,7 @@
       1px 1px 0 #000,
       0 0 2px #000;
   }
+
   .site-header-logo {
     position: absolute;
     left: 50%;
@@ -30,6 +32,7 @@
     z-index: 1;
     pointer-events: auto;
   }
+
   .site-header-logo-link {
     position: absolute;
     left: 50%;
@@ -39,14 +42,80 @@
     height: 96px;
     z-index: 3;
   }
+
   .site-header-content {
     position: relative;
     z-index: 2;
   }
   </style>
 {% if logged_in %}
-<nav class="navbar navbar-dark bg-dark fixed-top" style="background-color: black !important;">
-  <img class="site-header-logo" src="/Slike/SAN30101PP.png" alt="SAN30101PP" />
+<nav
+  class="navbar navbar-dark bg-dark fixed-top"
+  style="
+    background-color: black !important;
+  "
+>
+  <img
+    class="site-header-logo"
+    src="/Slike/SAN30101PP.png"
+    alt="SAN30101PP"
+  />
+  <a class="site-header-logo-link" href="/" title="Domov" aria-label="Domov"></a>
+  <div class="d-flex justify-content-between align-items-center w-100 site-header-content">
+    <div class="d-flex align-items-center">
+      <a class="navbar-brand site-header-link" href="/notes/">BELEŽKA</a>
+      <a class="navbar-brand site-header-link site-header-board-link" href="/board/" style="margin-left: 12px;"
+        >Javna deska</a
+      >
+    </div>
+
+    <div class="d-flex align-items-center ml-auto">
+      <a class="navbar-brand site-header-link mr-3" href="/profile">MOJA BELLEŽKA</a>
+
+      <form id="addNoteForm" method="post" class="mr-3">
+        <button
+          type="button"
+          class="btn btn-primary"
+          style="
+            background: black;
+            border: 2px solid white;
+            color: white;
+            font-weight: bold;
+          "
+          onclick="createNewNoteAndGoToNotes()"
+        >
+          NOV LISTEK 📃
+        </button>
+      </form>
+
+      <form action="/search/" method="get" class="form-inline">
+        <input
+          class="form-control"
+          type="search"
+          placeholder="Išči po naslovu"
+          aria-label="Search"
+          name="query"
+          style="
+            background-color: transparent;
+            border: 2px solid white;
+            color: white;
+          "
+        />
+        <button
+          class="btn btn-outline-success"
+          type="submit"
+          style="
+            background: white;
+            color: black;
+            font-weight: bold;
+            margin-left: -20px;
+          "
+        >
+          IŠČI
+        </button>
+      </form>
+    </div>
+  </div>
 </nav>
 <script>
   function createNewNoteAndGoToNotes() {
