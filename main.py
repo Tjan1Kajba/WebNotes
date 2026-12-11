@@ -191,7 +191,21 @@ async def root(request: Request):
     if session:
         context["username"] = session["username"]
 
-    return templates.TemplateResponse("home.html", context)
+    template_name = "welcome.html" if logged_in else "home.html"
+    return templates.TemplateResponse(template_name, context)
+
+
+@app.get("/welcome", response_class=HTMLResponse)
+@app.get("/welcome/", response_class=HTMLResponse)
+async def get_welcome_page(request: Request):
+    current_user = await get_current_user(request)
+    if not current_user:
+        return RedirectResponse(url="/login/")
+    return templates.TemplateResponse(
+        "welcome.html",
+        {"request": request, "logged_in": True, "username": current_user["username"]},
+    )
+
 @app.get("/login", response_class=HTMLResponse)
 @app.get("/login/", response_class=HTMLResponse)
 async def get_login_page(request: Request):
