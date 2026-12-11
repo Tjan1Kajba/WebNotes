@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Beležka – varianta B</title>
+    <link
+      rel="stylesheet"
+      href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css"
+    />
+    <link
+      rel="icon"
+      href="https://icons.iconarchive.com/icons/wwalczyszyn/android-style/256/Notes-icon.png"
+      type="image/x-icon"
+    />
+    <style>
+      body {
+        padding-top: 68px !important;
+        padding: 18px 15px 90px;
+      }
+
+      .container {
+        max-width: 1100px;
+      }
+
+      .site-footer {
+        background-color: black;
+        padding: 12px 18px 10px;
+        box-sizing: border-box;
+        min-height: 52px;
+        z-index: 50;
+        color: white;
+        font-size: 16px;
+        line-height: 1.4;
+      }
+
+      .site-footer-inner {
+        position: relative;
+        width: 100%;
+        line-height: 1.4;
+      }
+
+      .site-footer a {
+        color: white;
+        font-size: 16px;
+      }
+
+      .variant-b-guide {
+        border: 2px solid #222;
+        border-radius: 12px;
+        background: #f9f9f9;
+        padding: 16px;
+        margin-bottom: 20px;
+      }
+
+      .variant-b-guide h2 {
+        font-size: 1.2rem;
+        margin-bottom: 10px;
+      }
+
+      .variant-b-guide ol {
+        margin-bottom: 12px;
+      }
+
+      .note-card {
+        background: #fffce7;
+        border: 2px solid #202020;
+        border-radius: 12px;
+        padding: 16px;
+        min-height: 280px;
+        position: relative;
+      }
+
+      .note-card h3 {
+        font-size: 1.2rem;
+        margin-right: 120px;
+      }
+
+      .note-controls {
+        position: absolute;
+        top: 12px;
+        right: 12px;
+        display: flex;
+        gap: 8px;
+      }
+
+      .note-card ul {
+        padding-left: 18px;
+      }
+
+      .pin-button {
+        border: 2px solid black;
+        border-radius: 0.25rem;
+        background: #fff;
+        font-size: 18px;
+        line-height: 1;
+        width: 34px;
+        height: 34px;
+      }
+
+      .pin-button.is-pinned {
+        background: #ffd54f;
+      }
+    </style>
+  </head>
+
+  <body>
+    {% include "header.html" with context %}
+
+    <div class="container">
+      <div class="variant-b-guide" id="quickGuide">
+        <div class="d-flex justify-content-between align-items-start">
+          <div>
+            <h2>Hitri vodič: od nove beležke do javne objave</h2>
+            <ol>
+              <li>Ustvari nov listek (naslov + 3 alineje).</li>
+              <li>Klikni po listku in po potrebi uredi vsebino.</li>
+              <li>Uporabi <strong>Objavi</strong> za prikaz na javni deski.</li>
+              <li>Na koncu preveri rezultat na "Javna deska".</li>
+            </ol>
+          </div>
+          <button class="btn btn-outline-dark btn-sm" type="button" onclick="dismissGuide()">Skrij vodič</button>
+        </div>
+        <div class="d-flex flex-wrap" style="gap: 8px;">
+          <button class="btn btn-dark" type="button" onclick="createGuidedNote()">Ustvari primer (3 alineje)</button>
+          <a class="btn btn-outline-dark" href="/board/">Pojdi na javno desko</a>
+        </div>
+      </div>
+
+      <div class="row">
+        {% for note in notes %}
+        <div class="col-md-4 mb-4">
+          <div class="note-card" contenteditable data-note-id="{{ note.id }}">
+            <div class="note-controls" contenteditable="false">
+              <button
+                type="button"
+                class="btn btn-warning btn-sm"
+                onclick="publishNote('{{ note.id }}')"
+              >
+                {% if note.is_public %}Javno{% else %}Objavi{% endif %}
+              </button>
+              <button
+                type="button"
+                class="pin-button {% if note.is_pinned %}is-pinned{% endif %}"
+                aria-label="Pripni/Odpni"
+                title="Pripni/Odpni"
+                onclick="togglePin('{{ note.id }}')"
+              >📌</button>
+              <button
+                type="button"
+                class="btn btn-danger btn-sm"
+                onclick="deleteNote('{{ note.id }}')"
+              >🗑️</button>
+            </div>
+
+            <h3>{{ note.title }}</h3>
+            <ul>
+              {% for line in note.text.split('\n') %}
+              <li>{{ line }}</li>
+              {% endfor %}
+            </ul>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <script>
+      function dismissGuide() {
+        const guide = document.getElementById("quickGuide");
+        if (guide) {
+          guide.style.display = "none";
+        }
+      }
+
+      function createGuidedNote() {
+        fetch("/notes/", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            title: "Moj prvi objavljen listek",
+            text: "Alineja 1\nAlineja 2\nAlineja 3",
+          }),
+        }).then((response) => {
+          if (response.ok) {
+            location.reload();
+          }
+        });
+      }
+
+      function publishNote(noteId) {
+        fetch(`/notes/${noteId}/publish`, { method: "POST" })
+          .then((response) => response.json())
+          .then((data) => {
+            if (data && data.published) {
+              location.reload();
+            }
+          });
+      }
+
+      function togglePin(noteId) {
+        fetch(`/notes/${noteId}/pin`, { method: "POST" })
+          .then((response) => response.json())
+          .then((data) => {
+            if (data && typeof data.pinned === "boolean") {
+              location.reload();
+            }
+          });
+      }
+
+      function deleteNote(noteId) {
+        if (confirm("Ali ste prepričani, da želite izbrisati to beležko?")) {
+          fetch(`/delnotes/${noteId}`, { method: "DELETE" }).then((response) => {
+            if (response.ok) {
+              const noteElement = document.querySelector(`[data-note-id="${noteId}"]`);
+              if (noteElement) {
+                noteElement.parentElement.remove();
+              }
+            }
+          });
+        }
+      }
+
+      document.querySelectorAll(".note-card").forEach((note) => {
+        note.addEventListener("blur", () => {
+          const noteId = note.dataset.noteId;
+          const titleElement = note.querySelector("h3");
+          const title = titleElement ? titleElement.textContent : "Nov listek";
+          let text = "";
+          note.querySelectorAll("li").forEach((item) => {
+            text += item.textContent + "\n";
+          });
+
+          fetch(`/notes/${noteId}`, {
+            method: "PUT",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ title: title, text: text }),
+          });
+        });
+      });
+    </script>
+
+    <br /><br />
+    {% include "footer.html" with context %}
+  </body>
+</html>

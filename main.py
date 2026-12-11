@@ -1,6 +1,7 @@
 from typing import Optional
 import json
 import os
+import random
 import uuid
 from datetime import datetime, timedelta
 
@@ -24,6 +25,12 @@ app.mount("/Slike", StaticFiles(directory="Slike"), name="Slike")
 SESSION_EXPIRY_HOURS = 24
 SESSION_KEY_PREFIX = "session:"
 USER_SESSIONS_PREFIX = "user_sessions:"
+NOTES_VARIANTS = ("a", "b", "c")
+NOTES_TEMPLATE_BY_VARIANT = {
+    "a": "index.html",
+    "b": "index_b.html",
+    "c": "index_c.html",
+}
 
 redis_available = False
 redis_client = None
@@ -368,9 +375,47 @@ async def logout(request: Request):
 
 @app.get("/notes/", response_class=HTMLResponse)
 async def read_notes(request: Request, current_user: dict = Depends(require_auth)):
+    return _render_notes_page(request, current_user)
+
+
+@app.get("/notes/a", response_class=HTMLResponse)
+@app.get("/notes/a/", response_class=HTMLResponse)
+async def read_notes_variant_a(request: Request, current_user: dict = Depends(require_auth)):
+    return _render_notes_page(request, current_user, forced_variant="a")
+
+
+@app.get("/notes/b", response_class=HTMLResponse)
+@app.get("/notes/b/", response_class=HTMLResponse)
+async def read_notes_variant_b(request: Request, current_user: dict = Depends(require_auth)):
+    return _render_notes_page(request, current_user, forced_variant="b")
+
+
+@app.get("/notes/c", response_class=HTMLResponse)
+@app.get("/notes/c/", response_class=HTMLResponse)
+async def read_notes_variant_c(request: Request, current_user: dict = Depends(require_auth)):
+    return _render_notes_page(request, current_user, forced_variant="c")
+
+
+def _resolve_notes_variant(request: Request, forced_variant: Optional[str] = None):
+    if forced_variant in NOTES_VARIANTS:
+        return forced_variant, True
+
+    query_variant = request.query_params.get("variant")
+    if query_variant in NOTES_VARIANTS:
+        return query_variant, True
+
+    cookie_variant = request.cookies.get("notes_variant")
+    if cookie_variant in NOTES_VARIANTS:
+        return cookie_variant, False
+
+    return random.choice(NOTES_VARIANTS), True
+
+
+def _render_notes_page(request: Request, current_user: dict, forced_variant: Optional[str] = None):
     notes = _get_notes_from_db(current_user["user_id"])
-    return templates.TemplateResponse(
-        "index.html",
+    variant, should_set_cookie = _resolve_notes_variant(request, forced_variant)
+    response = templates.TemplateResponse(
+        NOTES_TEMPLATE_BY_VARIANT[variant],
         {
             "request": request,
             "notes": notes,
@@ -378,8 +423,20 @@ async def read_notes(request: Request, current_user: dict = Depends(require_auth
             "logged_in": True,
             "show_add_note": True,
             "show_search": True,
+            "notes_variant": variant,
         },
     )
+
+    if should_set_cookie:
+        response.set_cookie(
+            key="notes_variant",
+            value=variant,
+            max_age=30 * 24 * 3600,
+            secure=False,
+            samesite="lax",
+        )
+
+    return response
 
 
 def _get_notes_from_db(user_id: int):
