@@ -153,9 +153,9 @@
 
       .tour-spotlight {
         position: fixed;
-        width: 120px;
-        height: 120px;
-        border-radius: 50%;
+        width: 180px;
+        height: 72px;
+        border-radius: 12px;
         box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.72);
         border: 3px solid #fff;
         pointer-events: none;
@@ -354,20 +354,26 @@
         }
 
         const rect = targetElement.getBoundingClientRect();
-        const diameter = Math.max(rect.width, rect.height) + 32;
-        const left = rect.left + rect.width / 2 - diameter / 2;
-        const top = rect.top + rect.height / 2 - diameter / 2;
+        const padX = Math.max(8, Math.min(20, rect.width * 0.12));
+        const padY = Math.max(8, Math.min(18, rect.height * 0.2));
+        const width = Math.min(window.innerWidth - 12, Math.max(44, rect.width + padX * 2));
+        const height = Math.min(window.innerHeight - 12, Math.max(34, rect.height + padY * 2));
+        const left = Math.max(6, Math.min(window.innerWidth - width - 6, rect.left - padX));
+        const top = Math.max(6, Math.min(window.innerHeight - height - 6, rect.top - padY));
 
-        spotlight.style.width = `${diameter}px`;
-        spotlight.style.height = `${diameter}px`;
+        const targetRadius = Number.parseFloat(window.getComputedStyle(targetElement).borderRadius) || 8;
+
+        spotlight.style.width = `${width}px`;
+        spotlight.style.height = `${height}px`;
         spotlight.style.left = `${left}px`;
         spotlight.style.top = `${top}px`;
+        spotlight.style.borderRadius = `${Math.max(10, Math.min(20, targetRadius + 6))}px`;
 
         const skipButton = config.optional
           ? '<button type="button" class="btn btn-dark btn-sm" style="margin-left:6px;" onclick="nextTourStep()">Preskoči korak</button>'
           : "";
         tooltip.innerHTML = `${config.message}<div style="margin-top:8px;"><button type="button" class="btn btn-outline-dark btn-sm" onclick="clearTour()">Zapri</button>${skipButton}</div>`;
-        const tooltipTop = Math.min(window.innerHeight - 80, top + diameter + 12);
+        const tooltipTop = Math.min(window.innerHeight - 80, top + height + 12);
         const tooltipLeft = Math.min(window.innerWidth - 320, Math.max(12, left));
         tooltip.style.top = `${tooltipTop}px`;
         tooltip.style.left = `${tooltipLeft}px`;
@@ -583,7 +589,7 @@
         if (localStorage.getItem(TOUR_ACTIVE_KEY) === "1" && tourCurrentTarget) {
           const config = getTourConfig(getTourStep());
           if (config) {
-            showTourOverlay(tourCurrentTarget, config.message);
+            showTourOverlay(tourCurrentTarget, config);
           }
         }
       });
