@@ -57,40 +57,82 @@
         font-size: 16px;
       }
 
-      .note-card {
-        background: #fffce7;
-        border: 2px solid #202020;
-        border-radius: 12px;
-        padding: 16px;
-        min-height: 280px;
+      .listek {
+        width: 100% !important;
+        height: 300px !important;
+        position: relative;
+        background: #ffa;
+        overflow: hidden;
+        margin: 30px auto;
+        padding: 20px;
+        border-radius: 0 0 0 30px/45px;
+        box-shadow: inset 0 -40px 40px rgba(0, 0, 0, 0.2),
+          inset 0 25px 10px rgba(0, 0, 0, 0.2), 0 5px 6px 5px rgba(0, 0, 0, 0.2);
+        font-family: "Permanent Marker", cursive;
+        line-height: 1.7em;
+        font-size: 19px;
+        color: black;
+        text-decoration: underline;
+      }
+
+      .listek li {
+        cursor: pointer;
+        font-size: 15px;
+      }
+
+      .listek:before {
+        content: "";
+        display: block;
+        position: absolute;
+        width: 20px;
+        height: 25px;
+        background: #ffa;
+        box-shadow: 3px -2px 10px rgba(0, 0, 0, 0.2),
+          inset 15px -15px 15px rgba(0, 0, 0, 0.3);
+        left: 0;
+        bottom: 0;
+        z-index: 2;
+        transform: skewX(25deg);
+      }
+
+      .listek:after {
+        content: "";
+        display: block;
+        position: absolute;
+        width: 75%;
+        height: 20px;
+        border-top: 3px solid black;
+        border-radius: 50%;
+        bottom: 0px;
+        left: 10%;
+      }
+
+      h1 {
+        font-size: 25px;
         position: relative;
       }
 
-      .note-card h3 {
-        font-size: 1.2rem;
-        margin-right: 120px;
-      }
-
-      .note-controls {
+      .note-actions {
         position: absolute;
-        top: 12px;
-        right: 12px;
+        top: 20px;
+        right: 20px;
+        z-index: 9 !important;
         display: flex;
+        align-items: center;
         gap: 8px;
       }
 
-      .note-card ul {
-        padding-left: 18px;
-      }
-
       .pin-button {
+        position: relative;
+        width: 38px;
+        height: 38px;
+        padding: 0;
         border: 2px solid black;
         border-radius: 0.25rem;
         background: #fff;
-        font-size: 18px;
+        font-size: 20px;
         line-height: 1;
-        width: 34px;
-        height: 34px;
+        cursor: pointer;
       }
 
       .pin-button.is-pinned {
@@ -142,12 +184,13 @@
     <div class="container">
       <div class="row">
         {% for note in notes %}
-        <div class="col-md-4 mb-4">
-          <div class="note-card" contenteditable data-note-id="{{ note.id }}">
-            <div class="note-controls" contenteditable="false">
+        <div class="col-md-3">
+          <div class="listek mb-4" contenteditable data-note-id="{{ note.id }}" style="position: relative">
+            <div class="note-actions" contenteditable="false">
               <button
                 type="button"
-                class="btn btn-warning btn-sm"
+                class="btn btn-warning"
+                style="border: 2px solid black;"
                 onclick="publishNote('{{ note.id }}')"
               >
                 {% if note.is_public %}Javno{% else %}Objavi{% endif %}
@@ -159,14 +202,24 @@
                 title="Pripni/Odpni"
                 onclick="togglePin('{{ note.id }}')"
               >📌</button>
-              <button
-                type="button"
-                class="btn btn-danger btn-sm"
-                onclick="deleteNote('{{ note.id }}')"
-              >🗑️</button>
             </div>
+            <button
+              type="button"
+              class="btn btn-danger"
+              contenteditable="false"
+              style="
+                position: absolute;
+                top: 70px;
+                right: 20px;
+                z-index: 9 !important;
+                border: 2px solid black;
+              "
+              onclick="deleteNote('{{ note.id }}')"
+            >
+              Zbriši 🗑️
+            </button>
 
-            <h3>{{ note.title }}</h3>
+            <h1>{{ note.title }}</h1>
             <ul>
               {% for line in note.text.split('\n') %}
               <li>{{ line }}</li>
@@ -187,7 +240,7 @@
     <script>
       const TOUR_STEP_KEY = "notes_b_tour_step";
       const TOUR_ACTIVE_KEY = "notes_b_tour_active";
-      const TOUR_MAX_STEP = 4;
+      const TOUR_MAX_STEP = 5;
 
       let tourCurrentTarget = null;
 
@@ -215,27 +268,51 @@
         }
         if (step === 2) {
           return {
-            selector: ".note-card h3",
-            message: "Korak 2/4: klikni naslov listka, ga uredi in klikni izven listka.",
+            selector: ".listek h1",
+            message: "Korak 2/5: uredi NASLOV prvega listka in klikni izven listka.",
           };
         }
         if (step === 3) {
           return {
-            selector: ".note-card .btn-warning",
-            message: "Korak 3/4: klikni Objavi na prvem listku.",
+            selector: ".listek ul",
+            message: "Korak 3/5: uredi VSEBINO (alineje) prvega listka in klikni izven listka.",
           };
         }
         if (step === 4) {
           return {
+            selector: ".listek .btn-warning",
+            message: "Korak 4/5: klikni Objavi na prvem listku.",
+          };
+        }
+        if (step === 5) {
+          return {
             selector: "a[href='/board/']",
-            message: "Korak 4/4: klikni za ogled objave na javni deski.",
+            message: "Korak 5/5: klikni za ogled objave na javni deski.",
           };
         }
         return null;
       }
 
       function getFirstNoteCard() {
-        return document.querySelector(".note-card");
+        return document.querySelector(".listek");
+      }
+
+      function getFirstNoteSnapshot() {
+        const firstCard = getFirstNoteCard();
+        if (!firstCard) {
+          return null;
+        }
+
+        const titleElement = firstCard.querySelector("h1");
+        let text = "";
+        firstCard.querySelectorAll("ul li").forEach((item) => {
+          text += item.textContent + "\n";
+        });
+
+        return {
+          title: titleElement ? titleElement.textContent.trim() : "",
+          text: text.trim(),
+        };
       }
 
       function showTourOverlay(targetElement, message) {
@@ -301,7 +378,7 @@
 
         const target = document.querySelector(config.selector);
         if (!target) {
-          if (step === 2 || step === 3) {
+          if (step === 2 || step === 3 || step === 4) {
             setTourStep(1);
             setTimeout(renderTourStep, 150);
             return;
@@ -330,7 +407,7 @@
         const firstCard = getFirstNoteCard();
         const isTourPublishingStep =
           localStorage.getItem(TOUR_ACTIVE_KEY) === "1" &&
-          getTourStep() === 3 &&
+          getTourStep() === 4 &&
           firstCard &&
           String(firstCard.dataset.noteId) === String(noteId);
 
@@ -339,7 +416,7 @@
           .then((data) => {
             if (data && data.published) {
               if (isTourPublishingStep) {
-                setTourStep(4);
+                setTourStep(5);
               }
               location.reload();
             }
@@ -369,10 +446,10 @@
         }
       }
 
-      document.querySelectorAll(".note-card").forEach((note) => {
+      document.querySelectorAll(".listek").forEach((note) => {
         note.addEventListener("blur", () => {
           const noteId = note.dataset.noteId;
-          const titleElement = note.querySelector("h3");
+          const titleElement = note.querySelector("h1");
           const title = titleElement ? titleElement.textContent : "Nov listek";
           let text = "";
           note.querySelectorAll("li").forEach((item) => {
@@ -388,13 +465,36 @@
           });
 
           const firstCard = getFirstNoteCard();
-          const isTourEditStep =
+          const firstSnapshotRaw = localStorage.getItem("notes_b_first_snapshot");
+          const firstSnapshot = firstSnapshotRaw ? JSON.parse(firstSnapshotRaw) : null;
+          const currentText = text.trim();
+          const currentTitle = (title || "").trim();
+
+          const isTourTitleStep =
             localStorage.getItem(TOUR_ACTIVE_KEY) === "1" &&
             getTourStep() === 2 &&
             firstCard === note;
 
-          if (isTourEditStep) {
+          const isTourContentStep =
+            localStorage.getItem(TOUR_ACTIVE_KEY) === "1" &&
+            getTourStep() === 3 &&
+            firstCard === note;
+
+          if (isTourTitleStep && firstSnapshot && currentTitle !== firstSnapshot.title) {
             setTourStep(3);
+            localStorage.setItem(
+              "notes_b_first_snapshot",
+              JSON.stringify({
+                title: currentTitle,
+                text: currentText,
+              })
+            );
+            setTimeout(renderTourStep, 200);
+            return;
+          }
+
+          if (isTourContentStep && firstSnapshot && currentText !== firstSnapshot.text && currentText.length > 0) {
+            setTourStep(4);
             setTimeout(renderTourStep, 200);
           }
         });
@@ -405,6 +505,7 @@
         createNoteButton.addEventListener("click", function () {
           if (localStorage.getItem(TOUR_ACTIVE_KEY) === "1" && getTourStep() === 1) {
             setTourStep(2);
+            localStorage.removeItem("notes_b_first_snapshot");
           }
         });
       }
@@ -412,7 +513,7 @@
       const tourBoardLink = document.querySelector("a[href='/board/']");
       if (tourBoardLink) {
         tourBoardLink.addEventListener("click", function () {
-          if (localStorage.getItem(TOUR_ACTIVE_KEY) === "1" && getTourStep() === 4) {
+          if (localStorage.getItem(TOUR_ACTIVE_KEY) === "1" && getTourStep() === 5) {
             clearTour();
           }
         });
@@ -439,6 +540,10 @@
       });
 
       document.addEventListener("DOMContentLoaded", function () {
+        const firstSnapshot = getFirstNoteSnapshot();
+        if (firstSnapshot) {
+          localStorage.setItem("notes_b_first_snapshot", JSON.stringify(firstSnapshot));
+        }
         startTour();
       });
     </script>
