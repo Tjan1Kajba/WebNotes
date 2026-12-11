@@ -184,7 +184,7 @@
     <div class="container">
       <div class="row">
         {% for note in notes %}
-        <div class="col-md-3">
+        <div class="col-md-4">
           <div class="listek mb-4" contenteditable data-note-id="{{ note.id }}" style="position: relative">
             <div class="note-actions" contenteditable="false">
               <button
@@ -303,8 +303,8 @@
         if (step === 5) {
           return {
             selector: ".listek .btn-warning",
-            message: "Korak 5/7: klikni Objavi na prvem listku.",
-            optional: false,
+            message: "Korak 5/7: če želiš, klikni Objavi na prvem listku.",
+            optional: true,
           };
         }
         if (step === 6) {
