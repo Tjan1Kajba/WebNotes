@@ -18,7 +18,6 @@
         padding-top: 68px !important;
         padding: 18px 15px 90px;
       }
-
       .site-footer {
         background-color: black;
         padding: 12px 18px 10px;
@@ -29,25 +28,21 @@
         font-size: 16px;
         line-height: 1.4;
       }
-
       .site-footer-inner {
         position: relative;
         width: 100%;
         line-height: 1.4;
       }
-
       .site-footer a {
         color: white;
         font-size: 16px;
       }
-
       .workspace {
         display: grid;
         grid-template-columns: 280px 1fr;
         gap: 20px;
       }
-
-      .flow-nav {
+      .sidebar {
         border: 2px solid #1f1f1f;
         border-radius: 12px;
         padding: 16px;
@@ -55,28 +50,63 @@
         position: sticky;
         top: 85px;
         align-self: start;
+        font-family: Arial, sans-serif;
       }
-
-      .flow-nav h2 {
+      .sidebar h2 {
         font-size: 1.1rem;
-        margin-bottom: 10px;
+        margin-bottom: 16px;
+        color: #111;
       }
-
-      .flow-step {
-        border-left: 4px solid #202020;
-        padding-left: 12px;
-        margin-bottom: 12px;
+      .sidebar-menu {
+        list-style: none;
+        padding: 0;
+        margin: 0 0 20px 0;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
       }
-
-      .flow-step strong {
+      .sidebar-link {
         display: block;
+        padding: 14px 18px;
+        border-radius: 10px;
+        text-decoration: none;
+        color: #111;
+        background: #fff;
+        border: 2px solid #1f1f1f;
+        font-weight: 600;
+        font-size: 1rem;
+        text-align: left;
+        transition: background 0.2s ease, border-color 0.2s ease, transform 0.1s ease;
       }
-
+      .sidebar-link:hover {
+        background: #e8e8e8;
+        border-color: #000;
+      }
+      .sidebar-link:focus-visible {
+        outline: 3px solid #ffa500;
+        outline-offset: 2px;
+      }
+      .sidebar-link.is-active,
+      .sidebar-link[aria-current="page"] {
+        background: #ffeeba;
+        border-color: #000;
+        color: #000;
+      }
+      .sidebar-divider {
+        border: none;
+        border-top: 1px solid #999;
+        margin: 20px 0;
+      }
+      .sidebar-actions .btn {
+        width: 100%;
+      }
+      .sidebar-actions .btn + .btn {
+        margin-top: 8px;
+      }
       .board-area h1 {
         font-size: 1.5rem;
         margin-bottom: 16px;
       }
-
       .listek {
         width: 100% !important;
         height: 300px !important;
@@ -94,12 +124,10 @@
         color: black;
         text-decoration: underline;
       }
-
       .listek li {
         cursor: pointer;
         font-size: 15px;
       }
-
       .listek:before {
         content: "";
         display: block;
@@ -114,7 +142,6 @@
         z-index: 2;
         transform: skewX(25deg);
       }
-
       .listek:after {
         content: "";
         display: block;
@@ -126,7 +153,6 @@
         bottom: 0px;
         left: 10%;
       }
-
       .board-area h1,
       .board-area h2,
       .board-area h3,
@@ -135,16 +161,14 @@
       .board-area h6,
       .board-area p,
       .board-area li,
-      .flow-nav {
+      .sidebar {
         font-family: Arial, sans-serif;
       }
-
       .board-area .listek h1 {
         font-size: 25px;
         position: relative;
         font-family: "Permanent Marker", cursive;
       }
-
       .note-actions {
         position: absolute;
         top: 20px;
@@ -154,7 +178,6 @@
         align-items: center;
         gap: 8px;
       }
-
       .pin-button {
         position: relative;
         width: 38px;
@@ -167,56 +190,39 @@
         line-height: 1;
         cursor: pointer;
       }
-
       .pin-button.is-pinned {
         background: #ffd54f;
       }
-
       @media (max-width: 992px) {
         .workspace {
           grid-template-columns: 1fr;
         }
-
-        .flow-nav {
+        .sidebar {
           position: static;
         }
       }
     </style>
   </head>
-
   <body>
     {% include "header.html" with context %}
-
     <div class="workspace">
-      <aside class="flow-nav">
-        <h2>Navigacija po korakih</h2>
-
-        <div class="flow-step">
-          <strong>1) Ustvari listek</strong>
-          Dodaj listek s klikom na spodnji gumb.
+      <nav class="sidebar" aria-label="Glavna navigacija">
+        <h2>Navigacija</h2>
+        <ul class="sidebar-menu">
+          <li><a class="sidebar-link" href="/notes/">Moji listki</a></li>
+          <li><a class="sidebar-link" href="/board/">Javna deska</a></li>
+          <li><a class="sidebar-link" href="/profile">Moj profil</a></li>
+        </ul>
+        <hr class="sidebar-divider" />
+        <div class="sidebar-actions">
+          <button class="btn btn-primary btn-block mb-2" type="button" onclick="createNewNoteAndGoToNotes()">
+            Nov listek
+          </button>
+          <button class="btn btn-outline-dark btn-block" type="button" onclick="createThreeBulletNote()">
+            Nov listek s 3 alinejami
+          </button>
         </div>
-
-        <div class="flow-step">
-          <strong>2) Vnesi vsebino</strong>
-          V naslov in seznam dodaj 3 alineje.
-        </div>
-
-        <div class="flow-step">
-          <strong>3) Objavi</strong>
-          Pri listku klikni <em>Objavi</em>.
-        </div>
-
-        <div class="flow-step mb-3">
-          <strong>4) Preveri javno desko</strong>
-          Na javni deski preveri prikaz objave.
-        </div>
-
-        <button class="btn btn-dark btn-block mb-2" type="button" onclick="createThreeBulletNote()">
-          Nov listek s 3 alinejami
-        </button>
-        <a class="btn btn-outline-dark btn-block" href="/board/">Javna deska</a>
-      </aside>
-
+      </nav>
       <main class="board-area">
         <h1>Moja beležka – urejena delovna površina</h1>
         <div class="row">
@@ -253,7 +259,6 @@
             >
               Zbriši 🗑️
             </button>
-
             <h1>{{ note.title }}</h1>
             <ul>
               {% for line in note.text.split('\n') %}
@@ -266,7 +271,6 @@
         </div>
       </main>
     </div>
-
     <script>
       function createThreeBulletNote() {
         fetch("/notes/", {
@@ -284,7 +288,6 @@
           }
         });
       }
-
       function publishNote(noteId) {
         fetch(`/notes/${noteId}/publish`, { method: "POST" })
           .then((response) => response.json())
@@ -294,7 +297,6 @@
             }
           });
       }
-
       function togglePin(noteId) {
         fetch(`/notes/${noteId}/pin`, { method: "POST" })
           .then((response) => response.json())
@@ -304,7 +306,6 @@
             }
           });
       }
-
       function deleteNote(noteId) {
         if (confirm("Ali ste prepričani, da želite izbrisati to beležko?")) {
           fetch(`/delnotes/${noteId}`, { method: "DELETE" }).then((response) => {
@@ -317,7 +318,6 @@
           });
         }
       }
-
       document.querySelectorAll(".listek").forEach((note) => {
         note.addEventListener("blur", () => {
           const noteId = note.dataset.noteId;
@@ -327,7 +327,6 @@
           note.querySelectorAll("li").forEach((item) => {
             text += item.textContent + "\n";
           });
-
           fetch(`/notes/${noteId}`, {
             method: "PUT",
             headers: {
@@ -337,8 +336,13 @@
           });
         });
       });
+      document.querySelectorAll(".sidebar-link").forEach((link) => {
+        if (link.getAttribute("href") === window.location.pathname) {
+          link.classList.add("is-active");
+          link.setAttribute("aria-current", "page");
+        }
+      });
     </script>
-
     <br /><br />
     {% include "footer.html" with context %}
   </body>
