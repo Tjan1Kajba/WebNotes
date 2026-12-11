@@ -370,6 +370,7 @@ async def logout(request: Request):
 
     response = RedirectResponse(url="/login/", status_code=status.HTTP_303_SEE_OTHER)
     response.delete_cookie(key="session_id")
+    response.delete_cookie(key="notes_variant")
     return response
 
 
@@ -398,14 +399,18 @@ async def read_notes_variant_c(request: Request, current_user: dict = Depends(re
 
 def _resolve_notes_variant(request: Request, forced_variant: Optional[str] = None):
     if forced_variant in NOTES_VARIANTS:
-        return forced_variant
+        return forced_variant, True
 
-    return random.choice(NOTES_VARIANTS)
+    cookie_variant = request.cookies.get("notes_variant")
+    if cookie_variant in NOTES_VARIANTS:
+        return cookie_variant, False
+
+    return random.choice(NOTES_VARIANTS), True
 
 
 def _render_notes_page(request: Request, current_user: dict, forced_variant: Optional[str] = None):
     notes = _get_notes_from_db(current_user["user_id"])
-    variant = _resolve_notes_variant(request, forced_variant)
+    variant, should_set_cookie = _resolve_notes_variant(request, forced_variant)
     response = templates.TemplateResponse(
         NOTES_TEMPLATE_BY_VARIANT[variant],
         {
@@ -419,7 +424,14 @@ def _render_notes_page(request: Request, current_user: dict, forced_variant: Opt
         },
     )
 
-    response.delete_cookie(key="notes_variant")
+    if should_set_cookie:
+        response.set_cookie(
+            key="notes_variant",
+            value=variant,
+            max_age=SESSION_EXPIRY_HOURS * 3600,
+            secure=False,
+            samesite="lax",
+        )
 
     return response
 
