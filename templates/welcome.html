@@ -130,6 +130,7 @@
             display: block;
             color: inherit;
             text-decoration: none;
+            cursor: pointer;
         }
 
         .card-link:hover {
@@ -137,10 +138,34 @@
             text-decoration: none;
         }
 
+        .card-link .listek {
+            transition: transform 0.18s ease, box-shadow 0.18s ease;
+        }
+
         .card-link:focus .listek,
         .card-link:hover .listek {
-            transform: translateY(-2px);
-            transition: transform 0.15s ease;
+            transform: translateY(-4px) scale(1.01);
+            box-shadow:
+                inset 0 -40px 40px rgba(0, 0, 0, 0.18),
+                inset 0 25px 10px rgba(0, 0, 0, 0.18),
+                0 10px 16px 7px rgba(0, 0, 0, 0.25);
+        }
+
+        .card-link:focus {
+            outline: none;
+        }
+
+        .card-link:focus-visible .listek {
+            outline: 3px solid #111;
+            outline-offset: 3px;
+        }
+
+        .nav-target {
+            margin-top: 16px;
+            font-size: 24px;
+            font-weight: 800;
+            text-decoration: underline;
+            line-height: 1.2;
         }
     </style>
 </head>
@@ -166,7 +191,7 @@
                         <div class="listek yellow">
                             <span class="icon">📃</span>
                             <h3>Osebne beležke</h3>
-                            <p>Ustvari neomejeno lističev, jih kadarkoli uredi, izbriši ali pripni na vrh.</p>
+                            <p class="nav-target">Moje beležke →</p>
                         </div>
                     </a>
                 </div>
@@ -175,7 +200,7 @@
                         <div class="listek green">
                             <span class="icon">📌</span>
                             <h3>Javna oglasna deska</h3>
-                            <p>Objavi listič za vse uporabnike, razvrščaj objave po datumu ali številu srčkov.</p>
+                            <p class="nav-target">Javna oglasna deska →</p>
                         </div>
                     </a>
                 </div>
@@ -184,7 +209,7 @@
                         <div class="listek pink">
                             <span class="icon">🔍</span>
                             <h3>Iskanje in račun</h3>
-                            <p>Hitro poišči listič po naslovu, na strani Moj račun pa si oglej podatke o svojem računu.</p>
+                            <p class="nav-target">Moj profil →</p>
                         </div>
                     </a>
                 </div>
