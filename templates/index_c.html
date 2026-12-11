@@ -160,10 +160,11 @@
       .flow-search {
         display: flex;
         gap: 7px;
-        margin: 10px 12px 4px;
+        margin: 8px 0 4px 0;
       }
       .flow-search input[type="search"] {
-        flex: 1;
+        flex: 1 1 auto;
+        min-width: 0;
         background: #161616;
         border: 1px solid #3a3a3a;
         color: #e8e8e8;
@@ -180,6 +181,7 @@
         border-color: #ffffaa;
       }
       .flow-search button {
+        flex-shrink: 0;
         padding: 8px 16px;
         background: #ffffaa;
         color: black;
@@ -361,13 +363,6 @@
           <a class="flow-item" href="/notes/">
             <img src="/Slike/SAN30101PP.png" alt="Dashboard" style="height: auto; width: 100%; display: block;margin-bottom:-85px;margin-top:-85px">
           </a>
-          <a class="flow-item active" href="/notes/">
-            <span class="flow-icon">📝</span>Moja beležka
-          </a>
-          <a class="flow-item" href="/board/">
-            <span class="flow-icon">📋</span>Javna deska
-          </a>
-          <hr class="flow-divider">
           <span class="flow-section-label">Išči listke</span>
           <form action="/search/" method="get" class="flow-search">
             <input
@@ -379,6 +374,13 @@
             />
             <button class="flow-search-btn" type="submit">IŠČI</button>
           </form>
+          <hr class="flow-divider">
+          <a class="flow-item active" href="/notes/">
+            <span class="flow-icon">📝</span>Moja beležka
+          </a>
+          <a class="flow-item" href="/board/">
+            <span class="flow-icon">📋</span>Javna deska
+          </a>
           <hr class="flow-divider">
           <span class="flow-section-label">Funkcije</span>
           <a class="flow-item create-note-item" href="#" onclick="createThreeBulletNote(); return false;">
