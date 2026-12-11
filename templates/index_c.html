@@ -609,9 +609,23 @@
             reattachBlurListeners();
             return;
           }
-          fetch("/search/?query=" + encodeURIComponent(query) + "&format=json")
-            .then((r) => r.json())
-            .then((data) => renderNotes(data.notes || []))
+          fetch("/search/?query=" + encodeURIComponent(query) + "&format=json", {
+            credentials: "include",
+          })
+            .then((r) => {
+            if (!r.ok) {
+              if (r.status === 401) {
+                window.location.href = "/login/";
+                return;
+              }
+              throw new Error("Iskanje napaka: " + r.status);
+            }
+            return r.json();
+          })
+            .then((data) => {
+            if (!data) return;
+            renderNotes(data.notes || []);
+          })
             .catch((err) => {
               console.error("Iskanje napaka:", err);
               notesContainer.innerHTML =
