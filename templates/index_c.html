@@ -98,6 +98,15 @@
         color: #fff;
         font-weight: 600;
       }
+      .flow-item.create-note-item {
+        background: #ffffaa;
+        color: black;
+        font-weight: 600;
+      }
+      .flow-item.create-note-item:hover {
+        background: #ffe98a;
+        color: black;
+      }
       .flow-icon {
         font-size: 1.12rem;
         width: 26px;
@@ -314,7 +323,12 @@
             <span class="flow-icon">📋</span>Javna deska
           </a>
           <hr class="flow-divider">
-          <span class="flow-section-label">Navigacija</span>
+          <span class="flow-section-label">Funkcije</span>
+          <a class="flow-item create-note-item" href="#" onclick="createThreeBulletNote(); return false;">
+            <span class="flow-icon">🔴</span>Ustvari listek
+          </a>
+          <hr class="flow-divider">
+          <span class="flow-section-label">Dodatne informacije</span>
           <a class="flow-item" href="/profile">
             <span class="flow-icon">👤</span>Profil
           </a>
@@ -325,12 +339,6 @@
             <span class="flow-icon">ℹ️</span>O nas
           </a>
         </nav>
-
-        <div class="flow-actions">
-          <button class="btn btn-dark btn-block mb-2" type="button" onclick="createThreeBulletNote()">
-            Nov listek s 3 alinejami 📝
-          </button>
-        </div>
       </aside>
 
       <main class="board-area">
