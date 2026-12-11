@@ -15,12 +15,12 @@
     />
     <style>
       body {
-        padding-top: 68px !important;
-        padding: 18px 15px 90px;
+        padding-top: 50px !important;
+        padding: 15px 15px 90px;
       }
 
       .container {
-        max-width: 1100px;
+        max-width: 800px;
       }
 
       .site-footer {
@@ -181,11 +181,10 @@
   <body>
     {% include "header.html" with context %}
 
-    <div class="container">
-      <div class="row">
-        {% for note in notes %}
-        <div class="col-md-3">
-          <div class="listek mb-4" contenteditable data-note-id="{{ note.id }}" style="position: relative">
+    <div class="row">
+      {% for note in notes %}
+      <div class="col-md-3">
+        <div class="listek mb-4" contenteditable data-note-id="{{ note.id }}" style="position: relative">
             <div class="note-actions" contenteditable="false">
               <button
                 type="button"
@@ -219,16 +218,15 @@
               Zbriši 🗑️
             </button>
 
-            <h1>{{ note.title }}</h1>
-            <ul>
-              {% for line in note.text.split('\n') %}
-              <li>{{ line }}</li>
-              {% endfor %}
-            </ul>
-          </div>
+          <h1>{{ note.title }}</h1>
+          <ul>
+            {% for line in note.text.split('\n') %}
+            <li>{{ line }}</li>
+            {% endfor %}
+          </ul>
         </div>
-        {% endfor %}
       </div>
+      {% endfor %}
     </div>
 
     <div id="tourOverlay" class="tour-overlay" aria-hidden="true">
