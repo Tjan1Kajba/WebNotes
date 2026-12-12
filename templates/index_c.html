@@ -531,7 +531,6 @@
         if (!searchInput || !notesContainer) return;
 
         const originalHTML = notesContainer.innerHTML;
-        const noteCards = Array.from(notesContainer.querySelectorAll(".col-md-4 > .listek"));
 
         function escapeHtml(text) {
           if (!text) return "";
@@ -587,7 +586,7 @@
           const q = query.toLowerCase().trim();
           let visible = 0;
 
-          noteCards.forEach((card) => {
+          Array.from(notesContainer.querySelectorAll(".col-md-4 > .listek")).forEach((card) => {
             const titleEl = card.querySelector("h1");
             const title = titleEl ? titleEl.textContent.toLowerCase() : "";
             const col = card.parentElement;
