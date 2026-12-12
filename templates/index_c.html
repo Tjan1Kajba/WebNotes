@@ -634,8 +634,14 @@
         }
 
         searchInput.addEventListener("input", (e) => {
+          const value = e.target.value;
           clearTimeout(timer);
-          timer = setTimeout(() => doSearch(e.target.value), 300);
+          if (value.length >= 3) {
+            timer = setTimeout(() => doSearch(value), 300);
+          } else {
+            notesContainer.innerHTML = originalHTML;
+            reattachBlurListeners();
+          }
         });
 
         const form = searchInput.closest("form");
