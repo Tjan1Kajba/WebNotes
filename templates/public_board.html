@@ -276,43 +276,32 @@
       .anketa-float-btn {
         position: fixed;
         bottom: 20px;
-        right: 20px;
+        left: 20px;
         z-index: 9999;
-        animation: float 3s ease-in-out infinite;
-      }
-      @keyframes float {
-        0%, 100% { transform: translateY(0px); }
-        50% { transform: translateY(-10px); }
-      }
-      .anketa-btn {
-        width: 60px;
-        height: 60px;
-        background-color: #25D366;
-        border-radius: 50%;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        width: auto;
+        height: auto;
+        padding: 8px 16px;
+        background: white;
+        border: 2px solid black;
+        border-radius: 20px;
+        font-family: Arial, sans-serif;
+        font-size: 14px;
+        color: black;
         text-decoration: none;
-        color: white;
-        font-size: 20px;
-        font-weight: bold;
-        backdrop-filter: blur(10px);
-        border: none;
-        cursor: pointer;
-        transition: transform 0.2s, box-shadow 0.2s;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        transition: background 0.2s, transform 0.2s;
       }
-      .anketa-btn:hover {
-        transform: scale(1.1) translateY(-2px);
-        box-shadow: 0 6px 20px rgba(0,0,0,0.25);
+      .anketa-float-btn:hover {
+        background: #f0f0f0;
+        transform: translateY(-2px);
       }
-      .anketa-btn svg { width: 28px; height: 28px; }
+      .anketa-float-btn:focus {
+        outline: none;
+        background: #e0e0e0;
+      }
     </style>
 
     <a href="https://1ka.arnes.si/a/cdf96940" class="anketa-float-btn" id="anketa-btn" target="_blank" rel="noopener noreferrer">
-      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 9.75l7.5 3.75M8.25 9.75l7.5-3.75M8.25 9.75L3 15.75M8.25 9.75L15.75 3"/>
-      </svg>
       Anketa
     </a>
 
@@ -343,8 +332,11 @@
           if (existing) existing.remove();
           const badge = document.createElement('span');
           badge.className = 'scenario-badge';
+          badge.style.fontSize = '10px';
+          badge.style.marginLeft = '6px';
+          badge.style.color = '#666';
           badge.textContent = 'Scenario ' + scenario;
-          anketaBtn.insertBefore(badge, anketaBtn.firstElementChild);
+          anketaBtn.appendChild(badge);
         }
       });
     </script>
