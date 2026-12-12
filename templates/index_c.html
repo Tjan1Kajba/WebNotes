@@ -522,7 +522,7 @@
         });
       });
 
-      /* Živo iskanje listkov v stranski vrstici (varianta C) */
+      /* Živo iskanje listkov v stranski vrstici (varianta C) – deluje izključno na tej strani, client-side */
       (function () {
         const searchInput = document.querySelector(".flow-search-input");
         const notesContainer = document.getElementById("notes-list");
@@ -531,6 +531,7 @@
         if (!searchInput || !notesContainer) return;
 
         const originalHTML = notesContainer.innerHTML;
+        const noteCards = Array.from(notesContainer.querySelectorAll(".col-md-4 > .listek"));
 
         function escapeHtml(text) {
           if (!text) return "";
@@ -559,78 +560,52 @@
           });
         }
 
-        function renderNotes(notes) {
-          if (!notes || notes.length === 0) {
-            notesContainer.innerHTML =
-              '<div class="col-12"><p style="color:#e8e8e8; padding:20px; text-align:center;">Ni najdenih listkov</p></div>';
-            return;
+        function showNoResults() {
+          let existing = notesContainer.querySelector(".no-results");
+          if (!existing) {
+            existing = document.createElement("div");
+            existing.className = "col-12 no-results";
+            existing.innerHTML =
+              '<p style="color:#e8e8e8; padding:20px; text-align:center;">Ni najdenih listkov</p>';
+            notesContainer.appendChild(existing);
           }
-          let html = "";
-          notes.forEach((note) => {
-            const lines = (note.text || "")
-              .split("\n")
-              .map((l) => "<li>" + escapeHtml(l) + "</li>")
-              .join("");
-            html +=
-              '<div class="col-md-4">' +
-              '<article class="listek mb-4" contenteditable data-note-id="' +
-              note.id +
-              '" style="position: relative">' +
-              '<div class="note-actions" contenteditable="false">' +
-              '<button type="button" class="btn btn-warning" style="border: 2px solid black;" onclick="publishNote(\'' +
-              note.id +
-              '\')">' +
-              (note.is_public ? "Javno" : "Objavi") +
-              "</button>" +
-              '<button type="button" class="pin-button ' +
-              (note.is_pinned ? "is-pinned" : '') +
-              '" onclick="togglePin(\'' +
-              note.id +
-              '\')">📌</button>' +
-              "</div>" +
-              '<button type="button" class="btn btn-danger" contenteditable="false" style="position: absolute; top: 70px; right: 20px; z-index: 9 !important; border: 2px solid black;" onclick="deleteNote(\'' +
-              note.id +
-              '\')">Zbriši 🗑️</button>' +
-              "<h1>" +
-              escapeHtml(note.title) +
-              "</h1>" +
-              "<ul>" +
-              lines +
-              "</ul>" +
-              "</article>" +
-              "</div>";
-          });
-          notesContainer.innerHTML = html;
+        }
+
+        function hideNoResults() {
+          const existing = notesContainer.querySelector(".no-results");
+          if (existing) existing.remove();
         }
 
         function doSearch(query) {
           if (!query.trim()) {
             notesContainer.innerHTML = originalHTML;
             reattachBlurListeners();
+            hideNoResults();
             return;
           }
-          fetch("/search/?query=" + encodeURIComponent(query) + "&format=json", {
-            credentials: "include",
-          })
-            .then((r) => {
-            if (!r.ok) {
-              if (r.status === 401) {
-                window.location.href = "/login/";
-                return;
-              }
-              throw new Error("Iskanje napaka: " + r.status);
+
+          const q = query.toLowerCase().trim();
+          let visible = 0;
+
+          noteCards.forEach((card) => {
+            const titleEl = card.querySelector("h1");
+            const title = titleEl ? titleEl.textContent.toLowerCase() : "";
+            const col = card.parentElement;
+            if (title.includes(q)) {
+              card.style.display = "";
+              if (col) col.style.display = "";
+              visible++;
+            } else {
+              card.style.display = "none";
+              if (col) col.style.display = "none";
             }
-            return r.json();
-          })
-            .then((data) => {
-            if (!data) return;
-            renderNotes(data.notes || []);
-          })
-            .catch((err) => {
-              console.error("Iskanje napaka:", err);
-              notesContainer.innerHTML =
-                '<div class="col-12"><p style="color:#e8e8e8; padding:20px; text-align:center;">Napaka pri iskanju</p></div>';
-            });
+          });
+
+          if (visible === 0) {
+            showNoResults();
+          } else {
+            hideNoResults();
+          }
         }
 
         searchInput.addEventListener("input", (e) => {
@@ -641,6 +616,7 @@
           } else {
             notesContainer.innerHTML = originalHTML;
             reattachBlurListeners();
+            hideNoResults();
           }
         });
 
