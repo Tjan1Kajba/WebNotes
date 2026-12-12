@@ -314,17 +314,41 @@
         'C': 'https://1ka.arnes.si/a/113549a4'
       };
 
-      // Get current scenario from URL parameter ?scenario=A, ?scenario=B, or ?scenario=C
-      // Defaults to 'A' if no parameter is provided
-      function getCurrentScenario() {
+      // Get the scenario name from URL parameter or cookie, default to 'A'
+      function getStoredScenario() {
+        // First try to get from cookie
+        const cookieValue = getCookie('anketa_scenario');
+        if (cookieValue && surveyLinks[cookieValue]) {
+          return cookieValue;
+        }
+        // Fall back to URL parameter
         const params = new URLSearchParams(window.location.search);
-        const scenario = params.get('scenario');
-        return scenario && surveyLinks[scenario] ? scenario : 'A';
+        const urlScenario = params.get('scenario');
+        if (urlScenario && surveyLinks[urlScenario]) {
+          // Update cookie for future visits
+          setCookie('anketa_scenario', urlScenario, 30);
+          return urlScenario;
+        }
+        // Default to 'A'
+        return 'A';
+      }
+
+      // Get cookie value by name
+      function getCookie(name) {
+        const value = `; ${document.cookie}`;
+        const parts = value.split(`; ${name}=`);
+        if (parts.length === 2) return parts.pop().split(';').shift();
+      }
+
+      // Set cookie with days until expiration
+      function setCookie(name, value, days) {
+        const expires = '';
+        document.cookie = `${name}=${value || ''}${expires};path=/;max-age=${24 * 60 * 60 * days}`;
       }
 
       // Initialize the anketa button with the correct link based on scenario
       document.addEventListener('DOMContentLoaded', function() {
-        const scenario = getCurrentScenario();
+        const scenario = getStoredScenario();
         const anketaBtn = document.getElementById('anketa-btn');
         if (anketaBtn) {
           anketaBtn.href = surveyLinks[scenario];
