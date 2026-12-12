@@ -318,7 +318,7 @@
         if (step === 2) {
           return {
             selector: ".listek",
-            message: "Korak 2/5: uredi NASLOV in VSEBINO (alineje) prvega listka in klikni izven listka.",
+            message: "Korak 2/5: uredi NASLOV in VSEBINO (alineje) prvega listka in klikni izven listka. Za novo alinejo pritisni ENTER.",
             optional: false,
             highlightPadY: 40,
             highlightPadX: 24,
@@ -416,7 +416,7 @@
         spotlight.style.borderRadius = targetElement === document.body ? "0" : "12px";
 
         const nextButton = '<button type="button" class="btn btn-primary btn-sm" style="margin-left:6px;" onclick="goToNextTourStep()">Nadaljuj na naslednji korak</button>';
-        tooltip.innerHTML = `${config.message}<div style="margin-top:8px;"><button type="button" class="btn btn-outline-dark btn-sm" onclick="clearTour()">Zapri</button>${nextButton}</div>`;
+        tooltip.innerHTML = `${config.message}<div style="margin-top:8px;">${nextButton}</div>`;
 
         let tooltipTop;
         let tooltipLeft;
@@ -662,6 +662,12 @@
           setStoredValue("notes_b_first_snapshot", JSON.stringify(firstSnapshot));
         }
         startTour();
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          clearTour();
+        }
       });
     </script>
 
