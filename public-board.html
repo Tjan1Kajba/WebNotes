@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="sl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WebNotes - javna ploča</title>
+    <style>
+        /* Floating button styles */
+        .anketa-float-btn {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 1000;
+            background-color: #4a90e2;
+            color: white;
+            border: none;
+            border-radius: 50px;
+            width: 60px;
+            height: 60px;
+            font-size: 24px;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.15);
+            transition: transform 0.2s, background-color 0.2s;
+        }
+        .anketa-float-btn:hover {
+            background-color: #357abd;
+            transform: scale(1.1);
+        }
+        .anketa-float-btn:focus {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.4);
+        }
+        
+        /* Survey dropdown menu */
+        .anketa-dropdown {
+            position: fixed;
+            bottom: 90px;
+            right: 20px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            padding: 20px;
+            width: 280px;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(10px);
+            transition: opacity 0.3s, visibility 0.3s, transform 0.3s;
+            z-index: 999;
+        }
+        .anketa-dropdown.open {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+        .anketa-dropdown h4 {
+            margin-top: 0;
+            margin-bottom: 15px;
+            color: #333;
+            font-size: 16px;
+        }
+        .anketa-link {
+            display: block;
+            padding: 10px;
+            background: #f0f4f8;
+            border-radius: 6px;
+            margin-bottom: 8px;
+            color: #4a90e2;
+            text-decoration: none;
+            font-size: 14px;
+            transition: background 0.2s;
+        }
+        .anketa-link:hover {
+            background: #e2e8f0;
+        }
+        .anketa-link:last-child {
+            margin-bottom: 0;
+        }
+        .anketa-link.selected {
+            background: #d6e4f0;
+            color: #2c5aa0;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <!-- Floating Anketa Button -->
+    <button class="anketa-float-btn" id="anketaFloatBtn" aria-label="Prikaži ankete">
+        📋
+    </button>
+    
+    <!-- Survey Dropdown Menu -->
+    <div class="anketa-dropdown" id="anketaDropdown">
+        <h4>Anketa</h4>
+        
+        <!-- Last selected scenario indicator -->
+        <div id="lastSelectedScenario" style="margin-bottom: 15px; padding-bottom: 15px; border-bottom: 1px solid #eee;">
+            <small id="scenarioInfo" style="color: #666; font-size: 12px;"></small>
+        </div>
+        
+        <a href="https://1ka.arnes.si/a/cdf96940" class="anketa-link" id="linkA" target="_blank">Anketa A</a>
+        <a href="https://1ka.arnes.si/a/5386a974" class="anketa-link" id="linkB" target="_blank">Anketa B</a>
+        <a href="https://1ka.arnes.si/a/113549a4" class="anketa-link" id="linkC" target="_blank">Anketa C</a>
+    </div>
+
+    <script>
+        // Initialize scenario tracking from localStorage
+        const SCENARIO_KEY = 'anketa_last_scenario';
+        
+        // Scenario links and their identifiers
+        const scenariji = {
+            'A': 'https://1ka.arnes.si/a/cdf96940',
+            'B': 'https://1ka.arnes.si/a/5386a974',
+            'C': 'https://1ka.arnes.si/a/113549a4'
+        };
+        
+        // DOM elements
+        const floatBtn = document.getElementById('anketaFloatBtn');
+        const dropdown = document.getElementById('anketaDropdown');
+        const links = {
+            A: document.getElementById('linkA'),
+            B: document.getElementById('linkB'),
+            C: document.getElementById('linkC')
+        };
+        const scenarioInfo = document.getElementById('scenarioInfo');
+        
+        // Load last selected scenario from localStorage
+        let lastScenario = localStorage.getItem(SCENARIO_KEY) || null;
+        
+        // Display last selected scenario info
+        function updateScenarioInfo() {
+            if (lastScenario) {
+                scenarioInfo.textContent = `Pred lastič: ${lastScenario} scenario`;
+                // Highlight the previously selected link
+                Object.keys(links).forEach(key => {
+                    links[key].classList.remove('selected');
+                });
+                if (links[lastScenario]) {
+                    links[lastScenario].classList.add('selected');
+                }
+            } else {
+                scenarioInfo.textContent = 'Ni shranjen predhodnega scenario';
+            }
+        }
+        
+        // Save scenario to localStorage and update UI
+        function selectScenario(scenarioId) {
+            lastScenario = scenarioId;
+            localStorage.setItem(SCENARIO_KEY, scenarioId);
+            updateScenarioInfo();
+        }
+        
+        // Add click handlers to each scenario link
+        Object.keys(links).forEach(key => {
+            links[key].addEventListener('click', (e) => {
+                e.stopPropagation();
+                selectScenario(key);
+            });
+        });
+        
+        // Toggle dropdown visibility
+        floatBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            dropdown.classList.toggle('open');
+        });
+
+        // Close dropdown when clicking outside
+        document.addEventListener('click', (e) => {
+            if (!floatBtn.contains(e.target) && !dropdown.contains(e.target)) {
+                dropdown.classList.remove('open');
+            }
+        });
+        
+        // Initialize on load
+        updateScenarioInfo();
+    </script>
+</body>
+</html>
