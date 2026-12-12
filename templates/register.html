@@ -128,7 +128,7 @@
                         <input type="text" id="username" name="username" required>
                         <label for="password">Geslo:</label>
                         <input type="password" id="password" name="password" minlength="6" required>
-                        <input type="submit" value="Registracija">
+                        <input type="submit" value="Registracija" data-clarity-event="register_start">
                     </form>
                     <p>Že imaš račun? <a href="/login/">Prijava</a></p>
                 </div>
@@ -151,6 +151,9 @@
             if (!response.ok) {
                 alert(data.detail || "Registracija ni uspela.");
                 return;
+            }
+            if (typeof trackClarityEvent !== "undefined") {
+                trackClarityEvent("register_success", { method: "ajax" });
             }
             alert("Registracija je bila uspešna. Zdaj se lahko prijaviš.");
             window.location.href = "/login/";

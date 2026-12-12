@@ -251,6 +251,8 @@
                 type="button"
                 class="heart-toggle {% if note.is_hearted %}is-active{% endif %}"
                 data-note-id="{{ note.id }}"
+                data-clarity-event="heart_click"
+                data-clarity-props='{"note_id": "{{ note.id }}"}'
               >
                 <span class="heart-icon">{% if note.is_hearted %}♥{% else %}♡{% endif %}</span>
                 <span class="heart-label">všeček</span>
@@ -277,6 +279,9 @@
       });
 
       async function toggleHeart(noteId, button) {
+        if (typeof trackClarityEvent !== "undefined") {
+          trackClarityEvent("heart_click", { note_id: noteId });
+        }
         try {
           const response = await fetch(`/notes/${noteId}/heart`, {
             method: 'POST',
@@ -291,6 +296,10 @@
           const card = button.closest('.listek');
           const countValue = card.querySelector('.heart-count-value');
           const heartIcon = button.querySelector('.heart-icon');
+
+          if (typeof trackClarityEvent !== "undefined") {
+            trackClarityEvent("heart_toggle_success", { note_id: noteId, hearted: data.hearted });
+          }
 
           button.classList.toggle('is-active', data.hearted);
           heartIcon.textContent = data.hearted ? '♥' : '♡';

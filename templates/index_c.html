@@ -411,6 +411,8 @@
                 class="btn btn-warning"
                 style="border: 2px solid black;"
                 onclick="publishNote('{{ note.id }}')"
+                data-clarity-event="note_publish"
+                data-clarity-props='{"note_id": "{{ note.id }}", "variant": "c"}'
               >
                 {% if note.is_public %}Javno{% else %}Objavi{% endif %}
               </button>
@@ -451,6 +453,9 @@
 
     <script>
       function createThreeBulletNote() {
+        if (typeof trackClarityEvent !== "undefined") {
+          trackClarityEvent("note_created", { variant: "c", method: "three_bullet" });
+        }
         fetch("/notes/", {
           method: "POST",
           headers: {
@@ -462,16 +467,25 @@
           }),
         }).then((response) => {
           if (response.ok) {
+            if (typeof trackClarityEvent !== "undefined") {
+              trackClarityEvent("note_created_success", { variant: "c", method: "three_bullet" });
+            }
             window.location.href = "/notes/c/";
           }
         });
       }
 
       function publishNote(noteId) {
+        if (typeof trackClarityEvent !== "undefined") {
+          trackClarityEvent("note_publish_click", { note_id: noteId, variant: "c" });
+        }
         fetch(`/notes/${noteId}/publish`, { method: "POST" })
           .then((response) => response.json())
           .then((data) => {
             if (data && data.published) {
+              if (typeof trackClarityEvent !== "undefined") {
+                trackClarityEvent("note_published_success", { note_id: noteId, variant: "c" });
+              }
               location.reload();
             }
           });

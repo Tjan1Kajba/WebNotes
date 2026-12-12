@@ -140,6 +140,9 @@
     </nav>
     <script>
       function createNewNoteAndGoToNotes() {
+        if (typeof trackClarityEvent !== "undefined") {
+          trackClarityEvent("note_created", { variant: window.getNotesVariant ? window.getNotesVariant() : "unknown" });
+        }
         fetch("/notes/", {
           method: "POST",
           headers: {
@@ -149,6 +152,9 @@
         })
           .then((response) => {
             if (response.ok) {
+              if (typeof trackClarityEvent !== "undefined") {
+                trackClarityEvent("note_created_success", { variant: window.getNotesVariant ? window.getNotesVariant() : "unknown" });
+              }
               window.location.href = "/notes/";
             } else {
               console.error("Error adding note");

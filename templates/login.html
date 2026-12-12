@@ -137,7 +137,7 @@
                     <input type="text" id="username" name="username">
                     <label for="password">Geslo:</label>
                     <input type="password" id="password" name="password">
-                    <input type="submit" value="Prijava">
+                    <input type="submit" value="Prijava" data-clarity-event="login_start">
                 </form>
             </div>
         </div>
@@ -167,6 +167,9 @@
                 data: JSON.stringify(formData),
                 contentType: 'application/json',
                 success: function (response) {
+                    if (typeof trackClarityEvent !== "undefined") {
+                        trackClarityEvent("login_success", { method: "ajax" });
+                    }
                     if (response && response.redirect_url) {
                         window.location.href = response.redirect_url;
                         return;

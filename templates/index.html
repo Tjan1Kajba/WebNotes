@@ -170,6 +170,8 @@
               contenteditable="false"
               style="border: 2px solid black;"
               onclick="publishNote('{{ note.id }}')"
+              data-clarity-event="note_publish"
+              data-clarity-props='{"note_id": "{{ note.id }}"}'
             >
               {% if note.is_public %}Javno{% else %}Objavi{% endif %}
             </button>
@@ -208,12 +210,18 @@
 
           <script>
             function publishNote(noteId) {
+              if (typeof trackClarityEvent !== "undefined") {
+                trackClarityEvent("note_publish_click", { note_id: noteId });
+              }
               fetch(`/notes/${noteId}/publish`, {
                 method: "POST",
               })
                 .then((response) => response.json())
                 .then((data) => {
                   if (data && data.published) {
+                    if (typeof trackClarityEvent !== "undefined") {
+                      trackClarityEvent("note_published_success", { note_id: noteId });
+                    }
                     location.reload();
                   } else {
                     console.error("Error publishing note");

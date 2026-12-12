@@ -196,6 +196,8 @@
                 class="btn btn-warning"
                 style="border: 2px solid black;"
                 onclick="publishNote('{{ note.id }}')"
+                data-clarity-event="note_publish"
+                data-clarity-props='{"note_id": "{{ note.id }}", "variant": "b"}'
               >
                 {% if note.is_public %}Javno{% else %}Objavi{% endif %}
               </button>
@@ -512,6 +514,10 @@
           firstCard &&
           String(firstCard.dataset.noteId) === String(noteId);
 
+        if (typeof trackClarityEvent !== "undefined") {
+          trackClarityEvent("note_publish_click", { note_id: noteId, variant: "b" });
+        }
+
         fetch(`/notes/${noteId}/publish`, { method: "POST" })
           .then((response) => {
             if (!response.ok) throw new Error("Objava ni uspela.");
@@ -519,6 +525,9 @@
           })
           .then((data) => {
             if (data && data.published) {
+              if (typeof trackClarityEvent !== "undefined") {
+                trackClarityEvent("note_published_success", { note_id: noteId, variant: "b" });
+              }
               if (isTourPublishingStep) setTourStep(5);
               location.reload();
             }
