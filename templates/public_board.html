@@ -302,7 +302,7 @@
       }
     </style>
 
-    <a href="https://1ka.arnes.si/a/cdf96940" class="anketa-float-btn" id="anketa-btn" target="_blank" rel="noopener noreferrer">
+    <a class="anketa-float-btn" id="anketa-btn" target="_blank" rel="noopener noreferrer">
       Anketa
     </a>
 
@@ -314,12 +314,17 @@
         'C': 'https://1ka.arnes.si/a/113549a4'
       };
 
-      // Get the scenario name from URL parameter or cookie, default to 'A'
+      // Get the scenario name from notes_variant cookie, URL parameter, or default to 'A'
       function getStoredScenario() {
-        // First try to get from cookie
-        const cookieValue = getCookie('anketa_scenario');
-        if (cookieValue && surveyLinks[cookieValue]) {
-          return cookieValue;
+        // First try to get from notes_variant cookie (set during login: a, b, or c)
+        const cookieValue = getCookie('notes_variant');
+        if (cookieValue && surveyLinks[cookieValue.toUpperCase()]) {
+          return cookieValue.toUpperCase();
+        }
+        // Fall back to anketa_scenario cookie
+        const anketaCookieValue = getCookie('anketa_scenario');
+        if (anketaCookieValue && surveyLinks[anketaCookieValue]) {
+          return anketaCookieValue;
         }
         // Fall back to URL parameter
         const params = new URLSearchParams(window.location.search);

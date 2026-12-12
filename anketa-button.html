@@ -46,7 +46,7 @@
 <body>
 
     <!-- Floating Anketa Button -->
-    <a href="https://1ka.arnes.si/a/cdf96940" class="anketa-float-btn" target="_blank" rel="noopener noreferrer">
+    <a class="anketa-float-btn" target="_blank" rel="noopener noreferrer">
         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 9.75l7.5 3.75M8.25 9.75l7.5-3.75M8.25 9.75L3 15.75M8.25 9.75L15.75 3"/>
         </svg>
@@ -75,12 +75,23 @@
         };
 
         function getCurrentScenario() {
+            // First try to get from notes_variant cookie (set during login: a, b, or c)
+            const cookieValue = getCookie('notes_variant');
+            if (cookieValue && surveyLinks[cookieValue.toUpperCase()]) {
+                return cookieValue.toUpperCase();
+            }
             const params = new URLSearchParams(window.location.search);
             const scenario = params.get('scenario');
             if (scenario && surveyLinks[scenario]) {
                 return scenario;
             }
             return 'A';
+        }
+
+        function getCookie(name) {
+            const value = `; ${document.cookie}`;
+            const parts = value.split(`; ${name}=`);
+            if (parts.length === 2) return parts.pop().split(';').shift();
         }
 
         function renderAnketaButton() {
