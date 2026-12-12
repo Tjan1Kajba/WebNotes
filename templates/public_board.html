@@ -271,6 +271,140 @@
 
     {% include "footer.html" with context %}
 
+    <!-- Anketa floating button -->
+    <style>
+      .anketa-float-btn {
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        z-index: 9999;
+        animation: float 3s ease-in-out infinite;
+      }
+      @keyframes float {
+        0%, 100% { transform: translateY(0px); }
+        50% { transform: translateY(-10px); }
+      }
+      .anketa-btn {
+        width: 60px;
+        height: 60px;
+        background-color: #25D366;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        text-decoration: none;
+        color: white;
+        font-size: 20px;
+        font-weight: bold;
+        backdrop-filter: blur(10px);
+        border: none;
+        cursor: pointer;
+        transition: transform 0.2s, box-shadow 0.2s;
+      }
+      .anketa-btn:hover {
+        transform: scale(1.1) translateY(-2px);
+        box-shadow: 0 6px 20px rgba(0,0,0,0.25);
+      }
+      .anketa-btn svg { width: 28px; height: 28px; }
+      .scenario-badge {
+        display: inline-block;
+        padding: 3px 8px;
+        background: #e0e0e0;
+        border-radius: 10px;
+        font-size: 12px;
+        margin-right: 8px;
+        margin-bottom: 8px;
+      }
+    </style>
+
+    <a href="https://1ka.arnes.si/a/cdf96940" class="anketa-float-btn" target="_blank" rel="noopener noreferrer">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 9.75l7.5 3.75M8.25 9.75l7.5-3.75M8.25 9.75L3 15.75M8.25 9.75L15.75 3"/>
+      </svg>
+      Anketa
+    </a>
+
+    <!-- Scenario modal -->
+    <div id="anketa-modal" class="anketa-modal-overlay">
+      <div class="anketa-modal">
+        <span class="anketa-modal-close" onclick="closeAnketaModal()">&times;</span>
+        <h3 style="margin-top: 0; margin-bottom: 1rem;">Izberi scenarij:</h3>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 1rem;">
+          <button class="scenario-btn" data-scenario="A" style="padding: 8px; background: #3B82F6; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 14px;">Scenario A</button>
+          <button class="scenario-btn" data-scenario="B" style="padding: 8px; background: #EF4444; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 14px;">Scenario B</button>
+          <button class="scenario-btn" data-scenario="C" style="padding: 8px; background: #8B5CF6; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 14px;">Scenario C</button>
+        </div>
+        <iframe id="anketa-iframe" class="anketa-modal-iframe" sandbox="allow-scripts allow-same-origin" frameborder="0"></iframe>
+      </div>
+    </div>
+
+    <script>
+      const surveyLinks = {
+        'A': 'https://1ka.arnes.si/a/cdf96940',
+        'B': 'https://1ka.arnes.si/a/5386a974',
+        'C': 'https://1ka.arnes.si/a/113549a4'
+      };
+
+      function getCurrentScenario() {
+        const params = new URLSearchParams(window.location.search);
+        const scenario = params.get('scenario');
+        if (scenario && surveyLinks[scenario]) {
+          return scenario;
+        }
+        return 'A';
+      }
+
+      function renderAnketaButton() {
+        const scenario = getCurrentScenario();
+        const link = surveyLinks[scenario];
+        const btn = document.querySelector('.anketa-float-btn');
+        if (btn) {
+          btn.href = link;
+          const existing = btn.querySelector('.scenario-badge');
+          if (existing) existing.remove();
+          const badge = document.createElement('span');
+          badge.className = 'scenario-badge';
+          badge.textContent = 'Scenario ' + scenario;
+          btn.insertBefore(badge, btn.firstElementChild);
+        }
+        return link;
+      }
+
+      function openAnketaModal() {
+        const scenario = getCurrentScenario();
+        const iframe = document.getElementById('anketa-iframe');
+        if (iframe) iframe.src = surveyLinks[scenario];
+        document.getElementById('anketa-modal').style.display = 'flex';
+      }
+
+      function closeAnketaModal() {
+        document.getElementById('anketa-modal').style.display = 'none';
+        const iframe = document.getElementById('anketa-iframe');
+        if (iframe) iframe.src = '';
+      }
+
+      document.addEventListener('DOMContentLoaded', function() {
+        document.querySelectorAll('.scenario-btn').forEach(btn => {
+          btn.addEventListener('click', function() {
+            const scenario = this.getAttribute('data-scenario');
+            window.open(surveyLinks[scenario], '_blank');
+            closeAnketaModal();
+          });
+        });
+        
+        renderAnketaButton();
+        
+        const floatBtn = document.querySelector('.anketa-float-btn');
+        if (floatBtn) {
+          floatBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            openAnketaModal();
+          });
+        }
+      });
+    </script>
+
     <script>
       document.addEventListener('DOMContentLoaded', () => {
         document.querySelectorAll('.heart-toggle').forEach((button) => {
