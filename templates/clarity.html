@@ -94,5 +94,49 @@
             details: details || ""
         });
     };
+
+    /* ----- Merjenje trajanja posameznih aktivnosti (ms) ----- */
+    var activityStartTimes = {};
+
+    window.trackActivityStart = function(stepId, label) {
+        activityStartTimes[stepId] = performance.now();
+        if (typeof clarity !== "undefined") {
+            clarity("set", "current_activity", label);
+            clarity("event", "activity_start", {
+                step_id: stepId,
+                step_label: label,
+                variant: notesVariant,
+                page: window.location.pathname,
+                t0: activityStartTimes[stepId]
+            });
+        }
+        console.log("[Clarity Activity START]", stepId, label, activityStartTimes[stepId].toFixed(0), "ms");
+    };
+
+    window.trackActivityEnd = function(stepId, label) {
+        var t0 = activityStartTimes[stepId];
+        if (t0 === undefined) {
+            console.warn("[Clarity Activity END] ni zapisanega začetka za", stepId);
+            return;
+        }
+        var durationMs = performance.now() - t0;
+        delete activityStartTimes[stepId];
+        if (typeof clarity !== "undefined") {
+            clarity("event", "activity_end", {
+                step_id: stepId,
+                step_label: label,
+                duration_ms: Math.round(durationMs),
+                variant: notesVariant,
+                page: window.location.pathname
+            });
+            clarity("set", "current_activity", null);
+        }
+        console.log("[Clarity Activity END]", stepId, label, durationMs.toFixed(0), "ms");
+    };
+
+    window.getActivityDurationMs = function(stepId) {
+        var t0 = activityStartTimes[stepId];
+        return t0 === undefined ? null : performance.now() - t0;
+    };
 })();
 </script>
